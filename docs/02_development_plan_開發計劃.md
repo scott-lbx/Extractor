@@ -2,6 +2,8 @@
 
 > 狀態：規劃稿（v0.1，2026-12-13）。技術決策的理由見 [`01_discussion_目標與技術討論.md`](./01_discussion_目標與技術討論.md)。
 > 前提：Rhino 7、Windows、**沒有獨立顯卡**；外掛主體用 C#（RhinoCommon / .NET Framework 4.8），Python 只用在離線訓練和驗證。
+>
+> ⚠️ **2026-12-13 更新**：核心邏輯由同事負責，外掛不能修改，因此本計劃中「C# 移植特徵、分類、萃取、變形」的項目**暫停**，等 Rhino 版本（R8-Py 或 R7-Sidecar）確定後改版。見 [`03_routes_and_api_技術路線比較與API需求.md`](./03_routes_and_api_技術路線比較與API需求.md)。
 
 ---
 
