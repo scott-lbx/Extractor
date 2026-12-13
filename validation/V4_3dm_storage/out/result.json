@@ -1,0 +1,107 @@
+{
+ "rhino3dm": "9.2.0",
+ "checks": [
+  {
+   "name": "write .3dm (v8)",
+   "ok": true,
+   "detail": "20722 bytes"
+  },
+  {
+   "name": "layer tree Chair::Edited::skeleton",
+   "ok": true,
+   "detail": "['Chair', 'Chair::Edited', 'Chair::Edited::skeleton']"
+  },
+  {
+   "name": "group membership (8 objects in 1 group)",
+   "ok": true,
+   "detail": "8 grouped"
+  },
+  {
+   "name": "group name round-trip",
+   "ok": true,
+   "detail": "name='MPD_Chair_bake_001'"
+  },
+  {
+   "name": "object UserString round-trip",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "hidden originals keep Visible=False",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "DocumentUserText round-trip",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "find & delete previous bake by UserString",
+   "ok": true,
+   "detail": "8 objects left"
+  },
+  {
+   "name": "binding UserString round-trip exact (all sizes)",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "sizes": [
+  {
+   "n": 800,
+   "raw_KB": 79.71875,
+   "zlib_KB": 56.419921875,
+   "b64_KB": 75.2265625,
+   "file_KB": 158.7431640625,
+   "ser_ms": 5.186930000007806,
+   "deser_ms": 1.961437000005617,
+   "roundtrip_exact": true,
+   "strategy_b_KB": 1.015625
+  },
+  {
+   "n": 5000,
+   "raw_KB": 489.875,
+   "zlib_KB": 338.517578125,
+   "b64_KB": 451.359375,
+   "file_KB": 911.0107421875,
+   "ser_ms": 35.285157999993544,
+   "deser_ms": 4.418987000008201,
+   "roundtrip_exact": true,
+   "strategy_b_KB": 1.015625
+  },
+  {
+   "n": 15000,
+   "raw_KB": 1466.4375,
+   "zlib_KB": 1005.5078125,
+   "b64_KB": 1340.6796875,
+   "file_KB": 2689.6533203125,
+   "ser_ms": 111.87691700001778,
+   "deser_ms": 11.878811000002543,
+   "roundtrip_exact": true,
+   "strategy_b_KB": 1.015625
+  },
+  {
+   "n": 50000,
+   "raw_KB": 4884.40625,
+   "zlib_KB": 3341.052734375,
+   "b64_KB": 4454.73828125,
+   "file_KB": 8917.7705078125,
+   "ser_ms": 386.89520799999855,
+   "deser_ms": 40.110565000020415,
+   "roundtrip_exact": true,
+   "strategy_b_KB": 1.015625
+  },
+  {
+   "n": 90000,
+   "raw_KB": 8790.65625,
+   "zlib_KB": 6006.4853515625,
+   "b64_KB": 8008.6484375,
+   "file_KB": 16025.5908203125,
+   "ser_ms": 659.2160190000129,
+   "deser_ms": 63.40484499997956,
+   "roundtrip_exact": true,
+   "strategy_b_KB": 1.015625
+  }
+ ]
+}

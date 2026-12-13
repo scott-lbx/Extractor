@@ -1,0 +1,213 @@
+{
+ "cpu": "x86_64",
+ "cpus": 4,
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "reps": 200,
+ "rows": [
+  {
+   "n": 800,
+   "k": 8,
+   "nnz": 8,
+   "deform_med_ms": 0.031087499998250223,
+   "deform_p95_ms": 0.04834200000480845,
+   "deform_flat_med_ms": 0.03430199999954198,
+   "deform_flat_p95_ms": 0.04709545000629576
+  },
+  {
+   "n": 800,
+   "k": 12,
+   "nnz": 8,
+   "deform_med_ms": 0.0308420000010301,
+   "deform_p95_ms": 0.04140704999500143,
+   "deform_flat_med_ms": 0.032608499996200635,
+   "deform_flat_p95_ms": 0.050799650001920306
+  },
+  {
+   "n": 800,
+   "k": 16,
+   "nnz": 8,
+   "deform_med_ms": 0.031709999998241756,
+   "deform_p95_ms": 0.0552737999935715,
+   "deform_flat_med_ms": 0.03441149999972026,
+   "deform_flat_p95_ms": 0.047374699998669965
+  },
+  {
+   "n": 800,
+   "k": 16,
+   "nnz": 16,
+   "deform_med_ms": 0.05356550000001903,
+   "deform_p95_ms": 0.0831989499989305,
+   "deform_flat_med_ms": 0.05175349999930745,
+   "deform_flat_p95_ms": 0.07293890000354962
+  },
+  {
+   "n": 5000,
+   "k": 8,
+   "nnz": 8,
+   "deform_med_ms": 0.16699900000105572,
+   "deform_p95_ms": 0.24153520000034234,
+   "deform_flat_med_ms": 0.1876994999960857,
+   "deform_flat_p95_ms": 0.2370377500017894
+  },
+  {
+   "n": 5000,
+   "k": 12,
+   "nnz": 8,
+   "deform_med_ms": 0.16794850000323436,
+   "deform_p95_ms": 0.20630690000160712,
+   "deform_flat_med_ms": 0.16871699999754242,
+   "deform_flat_p95_ms": 0.21168875000299173
+  },
+  {
+   "n": 5000,
+   "k": 16,
+   "nnz": 8,
+   "deform_med_ms": 0.1038589999993178,
+   "deform_p95_ms": 0.1925206500001053,
+   "deform_flat_med_ms": 0.1049850000001129,
+   "deform_flat_p95_ms": 0.13284494999759033
+  },
+  {
+   "n": 5000,
+   "k": 16,
+   "nnz": 16,
+   "deform_med_ms": 0.17057549999677235,
+   "deform_p95_ms": 0.2538619999967294,
+   "deform_flat_med_ms": 0.17914900000093326,
+   "deform_flat_p95_ms": 0.24079560000238576
+  },
+  {
+   "n": 50000,
+   "k": 8,
+   "nnz": 8,
+   "deform_med_ms": 1.1290310000013903,
+   "deform_p95_ms": 1.3832975500033484,
+   "deform_flat_med_ms": 1.2435580000023094,
+   "deform_flat_p95_ms": 1.7836221499987204
+  },
+  {
+   "n": 50000,
+   "k": 12,
+   "nnz": 8,
+   "deform_med_ms": 1.1922090000027197,
+   "deform_p95_ms": 1.723085700000837,
+   "deform_flat_med_ms": 1.2019089999988353,
+   "deform_flat_p95_ms": 1.4213419500038071
+  },
+  {
+   "n": 50000,
+   "k": 16,
+   "nnz": 8,
+   "deform_med_ms": 1.1430479999994247,
+   "deform_p95_ms": 1.2204006999976258,
+   "deform_flat_med_ms": 1.1975415000016199,
+   "deform_flat_p95_ms": 1.273638449996639
+  },
+  {
+   "n": 50000,
+   "k": 16,
+   "nnz": 16,
+   "deform_med_ms": 1.9672259999978792,
+   "deform_p95_ms": 2.379583949999997,
+   "deform_flat_med_ms": 1.9982790000021566,
+   "deform_flat_p95_ms": 2.2059645499961533
+  },
+  {
+   "n": 200000,
+   "k": 8,
+   "nnz": 8,
+   "deform_med_ms": 4.41045799999884,
+   "deform_p95_ms": 6.134686049998449,
+   "deform_flat_med_ms": 7.20755749999924,
+   "deform_flat_p95_ms": 8.448661549996928
+  },
+  {
+   "n": 200000,
+   "k": 12,
+   "nnz": 8,
+   "deform_med_ms": 4.320757000002118,
+   "deform_p95_ms": 5.513007500000094,
+   "deform_flat_med_ms": 4.4898455000002,
+   "deform_flat_p95_ms": 4.747729249998756
+  },
+  {
+   "n": 200000,
+   "k": 16,
+   "nnz": 8,
+   "deform_med_ms": 6.939460499999939,
+   "deform_p95_ms": 7.087294000000455,
+   "deform_flat_med_ms": 7.188968500003057,
+   "deform_flat_p95_ms": 7.34593605000029
+  },
+  {
+   "n": 200000,
+   "k": 16,
+   "nnz": 16,
+   "deform_med_ms": 8.769303999997646,
+   "deform_p95_ms": 13.294790799997356,
+   "deform_flat_med_ms": 8.448798500005239,
+   "deform_flat_p95_ms": 12.823801000005373
+  }
+ ],
+ "normals": [
+  {
+   "target_n": 800,
+   "actual_n": 642,
+   "faces": 1280,
+   "normals_addat_med_ms": 0.3583455000004676,
+   "normals_bincount_med_ms": 0.24510800000143718,
+   "normals_bincount_p95_ms": 0.2969540499950795,
+   "pyloop_numpy_index_med_ms": 0.9275110000004361,
+   "pyloop_tolist_med_ms": 0.03010700000061206
+  },
+  {
+   "target_n": 5000,
+   "actual_n": 2562,
+   "faces": 5120,
+   "normals_addat_med_ms": 1.7339394999993374,
+   "normals_bincount_med_ms": 0.7937654999992105,
+   "normals_bincount_p95_ms": 0.8541627500019188,
+   "pyloop_numpy_index_med_ms": 1.9871014999992553,
+   "pyloop_tolist_med_ms": 0.07702749999793923
+  },
+  {
+   "target_n": 50000,
+   "actual_n": 40962,
+   "faces": 81920,
+   "normals_addat_med_ms": 18.47764250000239,
+   "normals_bincount_med_ms": 10.642198500001143,
+   "normals_bincount_p95_ms": 12.407910699999647,
+   "pyloop_numpy_index_med_ms": 34.50004549999974,
+   "pyloop_tolist_med_ms": 2.6289829999974756
+  },
+  {
+   "target_n": 200000,
+   "actual_n": 163842,
+   "faces": 327680,
+   "normals_addat_med_ms": 78.39747749999759,
+   "normals_bincount_med_ms": 52.055066000001204,
+   "normals_bincount_p95_ms": 61.99249299999856,
+   "pyloop_numpy_index_med_ms": 149.9591190000018,
+   "pyloop_tolist_med_ms": 14.335172999999202
+  }
+ ],
+ "memory": {
+  "800": {
+   "per_part_MB": 0.124804,
+   "30_parts_MB": 3.74412
+  },
+  "5000": {
+   "per_part_MB": 0.780004,
+   "30_parts_MB": 23.40012
+  },
+  "50000": {
+   "per_part_MB": 7.800004,
+   "30_parts_MB": 234.00012
+  },
+  "200000": {
+   "per_part_MB": 31.200004,
+   "30_parts_MB": 936.00012
+  }
+ }
+}
