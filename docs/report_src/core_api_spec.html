@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>核心層 API 介面規格書</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 19mm 16mm; }
+  :root{
+    --ink:#1f2933; --muted:#5f6b7a; --line:#d9dee5; --bg:#f5f7fa;
+    --plugin:#4c5fd5; --plugin-bg:#eef0fd;
+    --core:#2b8a5e;   --core-bg:#e9f6ef;
+    --api:#1f2933;
+    --warn:#d9480f;   --warn-bg:#fff1e8;
+    --blue:#1971c2;   --blue-bg:#e8f2fc;
+  }
+  *{ box-sizing:border-box; }
+  body{ font-family:"Noto Sans CJK TC",sans-serif; color:var(--ink); font-size:10pt; line-height:1.62; margin:0; }
+  h1{ font-size:21pt; line-height:1.3; margin:0 0 4px; }
+  h2{ font-size:13.5pt; margin:20px 0 8px; padding-bottom:4px; border-bottom:2px solid var(--ink); }
+  h2 .no{ display:inline-block; min-width:28px; color:var(--core); }
+  h3{ font-size:11pt; margin:14px 0 5px; }
+  h3 .tag{ font-size:8.5pt; font-weight:700; padding:1px 6px; border-radius:4px; margin-left:6px; vertical-align:1px; }
+  .p0{ background:#ffe3e3; color:#c92a2a; } .p1{ background:#fff3bf; color:#8f6200; } .p2{ background:#e9ecef; color:#495057; }
+  p{ margin:5px 0; }
+  ul,ol{ margin:4px 0 6px 20px; padding:0; } li{ margin:2px 0; }
+  code, .mono{ font-family:"Noto Sans Mono CJK TC",monospace; font-size:9pt; background:#f1f3f5; padding:0 3px; border-radius:3px; }
+  pre{ font-family:"Noto Sans Mono CJK TC",monospace; font-size:8.6pt; line-height:1.5; background:#f6f8fa; border:1px solid var(--line);
+       border-left:3px solid var(--core); border-radius:6px; padding:8px 10px; margin:6px 0 8px; white-space:pre-wrap; break-inside:avoid; }
+  pre .c{ color:#6a737d; } pre .k{ color:#4c5fd5; font-weight:700; } pre .t{ color:#2b8a5e; }
+  .subtitle{ color:var(--muted); font-size:11pt; margin-bottom:10px; }
+  .meta{ font-size:9pt; color:var(--muted); }
+  .meta td{ border:none; padding:1px 14px 1px 0; }
+  table.keep{ break-inside:avoid; }
+  h2,h3{ break-after:avoid; }
+  table{ width:100%; border-collapse:collapse; font-size:9pt; margin:6px 0 8px; }
+  th,td{ border:1px solid var(--line); padding:4px 7px; vertical-align:top; }
+  th{ background:var(--bg); text-align:left; white-space:nowrap; }
+  tr{ break-inside:avoid; }
+  td.f{ font-family:"Noto Sans Mono CJK TC",monospace; font-size:8.6pt; white-space:nowrap; }
+  td.t{ font-family:"Noto Sans Mono CJK TC",monospace; font-size:8.4pt; color:var(--core); }
+  .box{ border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:8px 0; break-inside:avoid; }
+  .box.must{ border-color:#c92a2a; background:#fff5f5; }
+  .box.info{ border-color:var(--blue); background:var(--blue-bg); }
+  .box.core{ border-color:var(--core); background:var(--core-bg); }
+  .box h3{ margin-top:0; }
+  figure{ margin:10px 0 12px; break-inside:avoid; }
+  figure svg{ width:100%; height:auto; display:block; }
+  figcaption{ font-size:8.8pt; color:var(--muted); text-align:center; margin-top:3px; }
+  figcaption b{ color:var(--ink); }
+  .pb{ break-before:page; }
+  .keep{ break-inside:avoid; }
+  .toc{ columns:2; column-gap:24px; font-size:9.5pt; margin:6px 0 0; padding-left:18px; }
+  .toc li{ margin:1px 0; }
+  .fn{ border:1px solid var(--line); border-radius:8px; padding:8px 12px 6px; margin:10px 0; break-inside:avoid; }
+  .fn h3{ margin:0 0 4px; font-family:"Noto Sans Mono CJK TC",monospace; font-size:10.5pt; color:var(--core); }
+  .fn .row{ display:grid; grid-template-columns:72px 1fr; gap:4px 8px; font-size:9.2pt; }
+  .fn .row b{ color:var(--muted); font-weight:700; }
+  .legend{ display:flex; gap:14px; justify-content:center; font-size:8.8pt; color:var(--muted); }
+  .sw{ display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
+  .check li{ list-style:none; margin-left:-16px; }
+  .check li::before{ content:"☐ "; color:var(--core); font-weight:700; }
+</style>
+</head>
+<body>
+
+<!-- ================================ 封面 ================================ -->
+<h1>核心層 API 介面規格書</h1>
+<div class="subtitle">多路徑骨架萃取與編輯外掛：外掛層與核心層之間的介面定義（交接文件）</div>
+<table class="meta">
+  <tr><td>文件版本</td><td>v0.1（草案，待核心層確認）</td></tr>
+  <tr><td>API 版本</td><td>1.0.0（本規格首版）</td></tr>
+  <tr><td>日期</td><td>2026-12-13</td></tr>
+  <tr><td>讀者</td><td>核心層開發人員（萃取邏輯、重建邏輯）</td></tr>
+</table>
+
+<div class="box info" style="margin-top:12px">
+  <h3>這份文件要說清楚的事</h3>
+  <ol style="margin-bottom:0">
+    <li>外掛層需要核心層提供<b>哪些函式</b>、每個函式的<b>輸入、輸出、錯誤和效能要求</b>。</li>
+    <li>雙方交換的<b>資料格式</b>（座標、單位、陣列型別、索引規則）。</li>
+    <li>四種萃取方法（M／OB／SL／CA）的<b>控制點語意</b>，也就是使用者拖曳的到底是什麼。</li>
+    <li>為了讓拖曳時能<b>即時預覽</b>，核心層要額外提供的<b>預覽權重</b>格式。</li>
+    <li>交付物與驗收方式。</li>
+  </ol>
+  <p style="margin-top:6px">本規格只約定「介面與行為」，<b>不限定核心層內部的演算法</b>。文中標「建議」的內容僅供參考。</p>
+</div>
+
+<h3>目錄</h3>
+<ol class="toc">
+  <li>分層與邊界</li>
+  <li>呼叫流程</li>
+  <li>通用約定（座標、單位、陣列）</li>
+  <li>資料型別</li>
+  <li>函式規格（F1～F9）</li>
+  <li>四種方法的控制點語意</li>
+  <li>預覽權重規格</li>
+  <li>錯誤處理</li>
+  <li>效能要求</li>
+  <li>執行環境要求</li>
+  <li>版本管理</li>
+  <li>交付物與驗收</li>
+  <li>附錄 A：服務模式對應（Rhino 7 備案）</li>
+  <li>附錄 B：待雙方確認事項</li>
+</ol>
+
+<p style="margin-top:8px"><b>優先度標記：</b>
+<span class="tag p0" style="font-size:8.5pt;padding:1px 6px;border-radius:4px">P0</span> 第一版必須提供
+<span class="tag p1" style="font-size:8.5pt;padding:1px 6px;border-radius:4px;margin-left:8px">P1</span> 第二版
+<span class="tag p2" style="font-size:8.5pt;padding:1px 6px;border-radius:4px;margin-left:8px">P2</span> 之後再做</p>
+
+<!-- ================================ 1 ================================ -->
+<h2><span class="no">1</span>分層與邊界</h2>
+
+<figure>
+<svg viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
+  <rect x="8" y="8" width="664" height="70" rx="11" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.7"/>
+  <text x="24" y="30" font-size="13" font-weight="700" fill="#4c5fd5">外掛層（Rhino 內）</text>
+  <g font-size="10.5" text-anchor="middle">
+    <rect x="24" y="40" width="96" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="72" y="58">Mesh 轉換</text>
+    <rect x="130" y="40" width="96" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="178" y="58">選取與面板</text>
+    <rect x="236" y="40" width="96" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="284" y="58">Gumball 編輯</text>
+    <rect x="342" y="40" width="104" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="394" y="58">套用預覽權重</text>
+    <rect x="456" y="40" width="96" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="504" y="58">Undo／存檔</text>
+    <rect x="562" y="40" width="96" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="610" y="58">偏好排序</text>
+  </g>
+  <!-- api -->
+  <rect x="40" y="96" width="600" height="54" rx="9" fill="#fff" stroke="#1f2933" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="340" y="116" font-size="12.5" font-weight="700" text-anchor="middle">API 介面（本文件定義的範圍）</text>
+  <text x="340" y="138" font-size="10.5" text-anchor="middle" fill="#5f6b7a" font-family="Noto Sans Mono CJK TC, monospace">get_api_info · rank_methods · extract · bind · deform · …</text>
+  <g stroke="#8a94a3" stroke-width="1.4"><line x1="220" y1="78" x2="220" y2="96"/><line x1="460" y1="78" x2="460" y2="96"/><line x1="220" y1="150" x2="220" y2="168"/><line x1="460" y1="150" x2="460" y2="168"/></g>
+  <!-- core -->
+  <rect x="8" y="168" width="664" height="76" rx="11" fill="#e9f6ef" stroke="#2b8a5e" stroke-width="1.7"/>
+  <text x="24" y="190" font-size="13" font-weight="700" fill="#2b8a5e">核心層（Python 套件）</text>
+  <g font-size="10.5" text-anchor="middle">
+    <rect x="24" y="200" width="150" height="30" rx="6" fill="#fff" stroke="#b5dfc8"/><text x="99" y="219">特徵計算與分類</text>
+    <rect x="184" y="200" width="150" height="30" rx="6" fill="#fff" stroke="#b5dfc8"/><text x="259" y="219">萃取 M／OB／SL／CA</text>
+    <rect x="344" y="200" width="150" height="30" rx="6" fill="#fff" stroke="#b5dfc8"/><text x="419" y="219">綁定與預覽權重</text>
+    <rect x="504" y="200" width="154" height="30" rx="6" fill="#fff" stroke="#b5dfc8"/><text x="581" y="219">變形與重建</text>
+  </g>
+</svg>
+<figcaption><b>圖 1</b>　分層。外掛層只透過 API 呼叫核心層，不讀寫核心層的內部狀態，也不修改核心層的程式碼。</figcaption>
+</figure>
+
+<table class="keep">
+  <tr><th style="width:30%">項目</th><th style="width:12%">核心層</th><th style="width:12%">外掛層</th><th>說明</th></tr>
+  <tr><td>特徵計算、分類、CA 修正規則</td><td>✅ 實作</td><td>呼叫</td><td>外掛層只讀取回傳的分數</td></tr>
+  <tr><td>模型訓練與模型檔</td><td>✅ 提供</td><td>—</td><td>模型檔隨套件一起交付</td></tr>
+  <tr><td>萃取，以及決定哪些點是控制點</td><td>✅ 實作</td><td>呼叫</td><td>控制點語意見第 6 節</td></tr>
+  <tr><td>綁定、預覽權重、變形、重建</td><td>✅ 實作</td><td>呼叫</td><td>預覽權重見第 7 節</td></tr>
+  <tr><td>Rhino Mesh 與 <code>MeshInput</code> 的互轉</td><td>—</td><td>✅ 實作</td><td>外掛層負責三角化和座標</td></tr>
+  <tr><td>拖曳中套用預覽權重（矩陣乘法）</td><td>—</td><td>✅ 實作</td><td>只套用權重，不含演算法</td></tr>
+  <tr><td>介面、Gumball、預覽顯示、Undo、存檔</td><td>—</td><td>✅ 實作</td><td></td></tr>
+  <tr><td>使用者偏好紀錄與重新排序</td><td>—</td><td>✅ 實作</td><td>只對 <code>Ranking</code> 重新排序，不改模型</td></tr>
+</table>
+
+<div class="box must">
+  <h3>核心層套件的基本原則（必須遵守）</h3>
+  <ol style="margin-bottom:0">
+    <li><b>import 時沒有副作用</b>：不開始訓練、不讀資料夾、不開視窗、不印大量訊息。</li>
+    <li><b>沒有 GUI</b>：不呼叫 Open3D、matplotlib 等視窗函式。</li>
+    <li><b>沒有寫死的路徑</b>：所有檔案路徑都由參數傳入；模型檔以套件相對路徑或參數載入。</li>
+    <li><b>不修改輸入</b>：傳入的陣列不能被就地修改。</li>
+    <li><b>不偷偷換方法</b>：使用者指定的方法失敗時，回報錯誤，不能自動改用其他方法。</li>
+    <li><b>不旋轉座標</b>：輸入是什麼座標，輸出就用同一個座標系（舊版的 X 軸 90° 旋轉不可以再出現）。</li>
+  </ol>
+</div>
+
+<!-- ================================ 2 ================================ -->
+<h2 class="pb"><span class="no">2</span>呼叫流程</h2>
+
+<h3>2.1 萃取流程（使用者框選 parts 之後）</h3>
+<figure>
+<svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f2933"/></marker>
+    <marker id="ag" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b8a5e"/></marker>
+  </defs>
+  <!-- heads -->
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <rect x="40" y="6" width="100" height="28" rx="6" fill="#f5f7fa" stroke="#8a94a3"/><text x="90" y="25">使用者</text>
+    <rect x="290" y="6" width="100" height="28" rx="6" fill="#eef0fd" stroke="#4c5fd5"/><text x="340" y="25" fill="#4c5fd5">外掛層</text>
+    <rect x="540" y="6" width="100" height="28" rx="6" fill="#e9f6ef" stroke="#2b8a5e"/><text x="590" y="25" fill="#2b8a5e">核心層</text>
+  </g>
+  <g stroke="#b8c0cc" stroke-dasharray="4 4"><line x1="90" y1="34" x2="90" y2="322"/><line x1="340" y1="34" x2="340" y2="322"/><line x1="590" y1="34" x2="590" y2="322"/></g>
+  <g font-size="10.5">
+    <!-- 1 -->
+    <line x1="90" y1="58" x2="336" y2="58" stroke="#1f2933" stroke-width="1.3" marker-end="url(#a)"/>
+    <text x="100" y="52">① 框選多個 part，執行萃取</text>
+    <!-- 2 self -->
+    <path d="M340,74 h40 v18 h-36" fill="none" stroke="#1f2933" stroke-width="1.3" marker-end="url(#a)"/>
+    <text x="388" y="88">② Rhino Mesh → MeshInput（三角化）</text>
+    <!-- 3 -->
+    <line x1="340" y1="118" x2="586" y2="118" stroke="#1f2933" stroke-width="1.3" marker-end="url(#a)"/>
+    <text x="350" y="112" font-family="Noto Sans Mono CJK TC, monospace">③ rank_methods_batch(meshes)</text>
+    <line x1="590" y1="140" x2="344" y2="140" stroke="#2b8a5e" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#ag)"/>
+    <text x="580" y="134" text-anchor="end" fill="#2b8a5e">④ List[Ranking]（四個方法的分數）</text>
+    <!-- 5 -->
+    <line x1="340" y1="170" x2="586" y2="170" stroke="#1f2933" stroke-width="1.3" marker-end="url(#a)"/>
+    <text x="350" y="164" font-family="Noto Sans Mono CJK TC, monospace">⑤ extract(mesh, recommended)</text>
+    <line x1="590" y1="192" x2="344" y2="192" stroke="#2b8a5e" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#ag)"/>
+    <text x="580" y="186" text-anchor="end" fill="#2b8a5e">⑥ Proxy（點、邊、控制點）</text>
+    <!-- 7 -->
+    <line x1="340" y1="222" x2="586" y2="222" stroke="#1f2933" stroke-width="1.3" marker-end="url(#a)"/>
+    <text x="350" y="216" font-family="Noto Sans Mono CJK TC, monospace">⑦ bind(mesh, proxy)</text>
+    <line x1="590" y1="244" x2="344" y2="244" stroke="#2b8a5e" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#ag)"/>
+    <text x="580" y="238" text-anchor="end" fill="#2b8a5e">⑧ Binding（含預覽權重）</text>
+    <!-- 9 -->
+    <line x1="340" y1="276" x2="94" y2="276" stroke="#1f2933" stroke-width="1.3" marker-end="url(#a)"/>
+    <text x="330" y="270" text-anchor="end">⑨ 顯示骨架線、控制點、方法清單</text>
+  </g>
+  <rect x="352" y="154" width="300" height="100" rx="6" fill="none" stroke="#e8590c" stroke-width="1.1" stroke-dasharray="3 3"/>
+  <text x="648" y="302" font-size="9.5" fill="#e8590c" text-anchor="end">虛線框：每個 part 各做一次，可在背景執行緒平行處理</text>
+</svg>
+<figcaption><b>圖 2</b>　萃取流程。⑤～⑧ 對每個 part 執行；CA 等慢的方法要支援進度回報與取消（F6）。</figcaption>
+</figure>
+
+<h3>2.2 編輯流程（拖曳控制點、切換方法、輸出）</h3>
+<figure>
+<svg viewBox="0 0 680 372" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
+  <defs>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f2933"/></marker>
+    <marker id="bg" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b8a5e"/></marker>
+  </defs>
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <rect x="40" y="6" width="100" height="28" rx="6" fill="#f5f7fa" stroke="#8a94a3"/><text x="90" y="25">使用者</text>
+    <rect x="290" y="6" width="100" height="28" rx="6" fill="#eef0fd" stroke="#4c5fd5"/><text x="340" y="25" fill="#4c5fd5">外掛層</text>
+    <rect x="540" y="6" width="100" height="28" rx="6" fill="#e9f6ef" stroke="#2b8a5e"/><text x="590" y="25" fill="#2b8a5e">核心層</text>
+  </g>
+  <g stroke="#b8c0cc" stroke-dasharray="4 4"><line x1="90" y1="34" x2="90" y2="366"/><line x1="340" y1="34" x2="340" y2="366"/><line x1="590" y1="34" x2="590" y2="366"/></g>
+  <g font-size="10.5">
+    <line x1="90" y1="56" x2="336" y2="56" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
+    <text x="100" y="50">① 選控制點，用 Gumball 拖曳</text>
+    <!-- loop -->
+    <rect x="60" y="68" width="430" height="70" rx="6" fill="#eef0fd" fill-opacity=".45" stroke="#4c5fd5" stroke-dasharray="4 3"/>
+    <text x="68" y="82" font-size="9.5" fill="#4c5fd5" font-weight="700">迴圈：拖曳中每一格（不呼叫核心層）</text>
+    <path d="M340,90 h40 v16 h-36" fill="none" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
+    <text x="388" y="103" font-family="Noto Sans Mono CJK TC, monospace">② V = V0 + W·ΔC</text>
+    <line x1="340" y1="128" x2="94" y2="128" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
+    <text x="330" y="122" text-anchor="end">③ 更新預覽 mesh</text>
+    <!-- release -->
+    <line x1="90" y1="160" x2="336" y2="160" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
+    <text x="100" y="154">④ 放開滑鼠</text>
+    <line x1="340" y1="186" x2="586" y2="186" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
+    <text x="350" y="180" font-family="Noto Sans Mono CJK TC, monospace">⑤ deform(binding, control_points)</text>
+    <line x1="590" y1="208" x2="344" y2="208" stroke="#2b8a5e" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#bg)"/>
+    <text x="580" y="202" text-anchor="end" fill="#2b8a5e">⑥ DeformResult（正式結果）</text>
+    <path d="M340,220 h40 v16 h-36" fill="none" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
+    <text x="388" y="233">⑦ 以正式結果取代預覽、建立 Undo</text>
+    <!-- switch -->
+    <line x1="90" y1="270" x2="336" y2="270" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
+    <text x="100" y="264">⑧ 切換萃取方法</text>
+    <line x1="340" y1="296" x2="586" y2="296" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
+    <text x="350" y="290" font-family="Noto Sans Mono CJK TC, monospace">⑨ extract(目前的 mesh, 新方法) → bind(…)</text>
+    <!-- bake -->
+    <line x1="90" y1="330" x2="336" y2="330" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
+    <text x="100" y="324">⑩ 輸出（Bake）</text>
+    <path d="M340,340 h40 v16 h-36" fill="none" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
+    <text x="388" y="353">⑪ 以最後的 DeformResult 建立新 mesh 物件</text>
+  </g>
+</svg>
+<figcaption><b>圖 3</b>　編輯流程。拖曳中只用預覽權重（②），放開滑鼠才呼叫 <code>deform</code>（⑤）。切換方法時，把「目前變形後的 mesh」當成新輸入重新萃取（⑨），核心層不需要另外的 API。</figcaption>
+</figure>
+
+<!-- ================================ 3 ================================ -->
+<h2 class="pb"><span class="no">3</span>通用約定</h2>
+<table>
+  <tr><th style="width:22%">項目</th><th>約定</th></tr>
+  <tr><td>座標系</td><td>使用 <b>Rhino 文件座標</b>（Z 軸朝上）。核心層不做任何座標旋轉或平移；輸出的點、頂點都在同一個座標系。</td></tr>
+  <tr><td>單位</td><td>座標值就是 Rhino 文件單位的數值。<code>MeshInput.units</code> 會告知單位（<code>"mm"</code>、<code>"cm"</code>、<code>"m"</code>、<code>"in"</code>）。<b>跟尺寸有關的常數</b>（例如原 CA 的 <code>dilation = 5</code>）必須改成相對於 part 尺寸的比例，或依單位換算。</td></tr>
+  <tr><td>陣列型別</td><td>使用 numpy 陣列。座標一律 <code>float64</code>，索引一律 <code>int32</code>。形狀寫成 <code>(N, 3)</code> 表示 N 列、3 欄。</td></tr>
+  <tr><td>索引</td><td>一律 <b>從 0 開始</b>。<code>Proxy</code> 的 <code>edges</code>、<code>control_indices</code> 都是指向 <code>Proxy.points</code> 的索引。</td></tr>
+  <tr><td>面</td><td>外掛層傳入的 mesh <b>只含三角面</b>（四邊面在外掛層先拆）。輸入 mesh 可能不封閉；需要封閉 mesh 的方法要自行檢查並回報 <code>NOT_WATERTIGHT</code>。</td></tr>
+  <tr><td>頂點順序</td><td><code>deform</code> 回傳的頂點順序必須和綁定時的 <code>MeshInput.vertices</code> 一致（拓撲不變時）。外掛層依靠這一點更新同一個 Rhino Mesh。</td></tr>
+  <tr><td>識別碼</td><td><code>part_id</code> 由外掛層產生（Rhino 物件 GUID 的字串），核心層只要原樣帶回，不用解讀。</td></tr>
+  <tr><td>可重現性</td><td>有隨機性的步驟（例如 CA 採樣）必須接受 <code>seed</code>；同樣的輸入和 seed，結果要相同。</td></tr>
+  <tr><td>Python 版本</td><td>若採用 Rhino 8，套件需相容 <b>Python 3.9</b>（例如不能用 <code>X | Y</code> 型別語法、<code>match</code> 語法）。</td></tr>
+</table>
+
+<!-- ================================ 4 ================================ -->
+<h2><span class="no">4</span>資料型別</h2>
+<p>以下用 Python dataclass 的寫法描述欄位。實作可以用 dataclass、NamedTuple 或其他方式，<b>欄位名稱與意義</b>需要一致。</p>
+
+<figure>
+<svg viewBox="0 0 680 160" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans Mono CJK TC, monospace">
+  <defs><marker id="m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94a3"/></marker></defs>
+  <g font-size="11" text-anchor="middle" font-weight="700">
+    <rect x="6" y="44" width="100" height="40" rx="7" fill="#eef0fd" stroke="#4c5fd5"/><text x="56" y="68" fill="#4c5fd5">MeshInput</text>
+    <rect x="180" y="6" width="100" height="36" rx="7" fill="#e9f6ef" stroke="#2b8a5e"/><text x="230" y="29" fill="#2b8a5e">Ranking</text>
+    <rect x="180" y="84" width="100" height="36" rx="7" fill="#e9f6ef" stroke="#2b8a5e"/><text x="230" y="107" fill="#2b8a5e">Proxy</text>
+    <rect x="360" y="84" width="100" height="36" rx="7" fill="#e9f6ef" stroke="#2b8a5e"/><text x="410" y="107" fill="#2b8a5e">Binding</text>
+    <rect x="560" y="84" width="114" height="36" rx="7" fill="#e9f6ef" stroke="#2b8a5e"/><text x="617" y="107" fill="#2b8a5e">DeformResult</text>
+  </g>
+  <g stroke="#8a94a3" stroke-width="1.4" fill="none" marker-end="url(#m)">
+    <path d="M106,56 L178,26"/><path d="M106,72 L178,100"/><path d="M280,102 L358,102"/><path d="M460,102 L558,102"/>
+    <path d="M40,84 C40,136 400,136 408,122"/>
+  </g>
+  <g font-size="10" fill="#5f6b7a" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif">
+    <text x="118" y="30">rank_methods</text><text x="128" y="104">extract</text><text x="319" y="96">bind</text>
+    <text x="509" y="96">deform</text><text x="509" y="136">（＋新的控制點）</text>
+    <text x="220" y="154">bind 需要同一個 mesh</text>
+  </g>
+</svg>
+<figcaption><b>圖 4</b>　資料型別之間的關係。</figcaption>
+</figure>
+
+<div class="keep"><h3>4.1 MeshInput（外掛層 → 核心層）</h3>
+<table>
+  <tr><th>欄位</th><th>型別</th><th>說明</th></tr>
+  <tr><td class="f">part_id</td><td class="t">str</td><td>part 的識別碼，原樣帶回</td></tr>
+  <tr><td class="f">vertices</td><td class="t">float64 (N, 3)</td><td>頂點座標（Rhino 文件座標）</td></tr>
+  <tr><td class="f">faces</td><td class="t">int32 (M, 3)</td><td>三角面，頂點索引從 0 開始</td></tr>
+  <tr><td class="f">units</td><td class="t">str</td><td><code>"mm"</code>／<code>"cm"</code>／<code>"m"</code>／<code>"in"</code></td></tr>
+  <tr><td class="f">tolerance</td><td class="t">float</td><td>Rhino 文件的絕對公差（文件單位）</td></tr>
+</table></div>
+
+<div class="keep"><h3>4.2 Ranking（分類結果）</h3>
+<table>
+  <tr><th>欄位</th><th>型別</th><th>說明</th></tr>
+  <tr><td class="f">part_id</td><td class="t">str</td><td>對應的 part</td></tr>
+  <tr><td class="f">scores</td><td class="t">dict[str, float]</td><td>四個方法的分數，鍵為 <code>"M"</code>、<code>"OB"</code>、<code>"SL"</code>、<code>"CA"</code>，總和為 1</td></tr>
+  <tr><td class="f">order</td><td class="t">list[str]</td><td>核心層建議的順序（第一個是推薦方法；已套用 CA 修正規則）</td></tr>
+  <tr><td class="f">recommended</td><td class="t">str</td><td>等於 <code>order[0]</code></td></tr>
+  <tr><td class="f">baseline</td><td class="t">str</td><td>未經 CA 修正時，分數最高的方法</td></tr>
+  <tr><td class="f">ca_adjusted</td><td class="t">bool</td><td>推薦結果是否被 CA 修正規則改過</td></tr>
+  <tr><td class="f">features</td><td class="t">float64 (F,)</td><td>分類使用的特徵向量（外掛層用於偏好學習，不會拿去改模型）</td></tr>
+  <tr><td class="f">feature_names</td><td class="t">list[str]</td><td>特徵名稱與順序</td></tr>
+  <tr><td class="f">model_version</td><td class="t">str</td><td>產生這個結果的模型版本</td></tr>
+</table></div>
+
+<div class="keep"><h3>4.3 Proxy（萃取結果）</h3>
+<table>
+  <tr><th>欄位</th><th>型別</th><th>說明</th></tr>
+  <tr><td class="f">part_id</td><td class="t">str</td><td>對應的 part</td></tr>
+  <tr><td class="f">method</td><td class="t">str</td><td><code>"M"</code>／<code>"OB"</code>／<code>"SL"</code>／<code>"CA"</code></td></tr>
+  <tr><td class="f">points</td><td class="t">float64 (P, 3)</td><td>萃取出的所有點（顯示用）</td></tr>
+  <tr><td class="f">edges</td><td class="t">int32 (E, 2)</td><td>點之間的連線（顯示用）；沒有連線時為空陣列 <code>(0, 2)</code></td></tr>
+  <tr><td class="f">roles</td><td class="t">list[str] (P)</td><td>每個點的角色，見第 6 節</td></tr>
+  <tr><td class="f">radii</td><td class="t">float64 (P,) 或 None</td><td>只有 CA 使用：每個中軸球的半徑</td></tr>
+  <tr><td class="f">control_indices</td><td class="t">int32 (K,)</td><td><b>可拖曳的控制點</b>在 <code>points</code> 裡的索引；K 是控制點數量</td></tr>
+  <tr><td class="f">closed</td><td class="t">bool</td><td>控制點是否形成封閉環（SL 為 True）</td></tr>
+  <tr><td class="f">implementation</td><td class="t">str</td><td>實作識別，例如 <code>"m_pca_slices_v1"</code>，方便追查結果來源</td></tr>
+  <tr><td class="f">meta</td><td class="t">dict</td><td>其他資訊（例如 CA 的覆蓋率）；外掛層只顯示，不依賴</td></tr>
+</table></div>
+
+<div class="keep"><h3>4.4 Binding（綁定結果）</h3>
+<table>
+  <tr><th>欄位</th><th>型別</th><th>說明</th></tr>
+  <tr><td class="f">binding_id</td><td class="t">str</td><td>核心層產生的唯一識別碼</td></tr>
+  <tr><td class="f">part_id</td><td class="t">str</td><td>對應的 part</td></tr>
+  <tr><td class="f">method</td><td class="t">str</td><td>綁定時使用的方法</td></tr>
+  <tr><td class="f">vertex_count</td><td class="t">int</td><td>綁定時的頂點數 N（外掛層用來檢查）</td></tr>
+  <tr><td class="f">control_rest</td><td class="t">float64 (K, 3)</td><td>控制點的初始位置（ΔC 以它為基準）</td></tr>
+  <tr><td class="f">preview</td><td class="t">PreviewWeights</td><td>預覽權重，見第 7 節</td></tr>
+  <tr><td class="f">state</td><td class="t">不透明</td><td>核心層內部狀態，外掛層不讀不改，只在呼叫 <code>deform</code> 時原樣傳回</td></tr>
+</table></div>
+
+<div class="keep"><h3>4.5 DeformResult（變形結果）</h3>
+<table>
+  <tr><th>欄位</th><th>型別</th><th>說明</th></tr>
+  <tr><td class="f">part_id</td><td class="t">str</td><td>對應的 part</td></tr>
+  <tr><td class="f">vertices</td><td class="t">float64 (N', 3)</td><td>新的頂點座標</td></tr>
+  <tr><td class="f">faces</td><td class="t">int32 (M', 3) 或 None</td><td>拓撲沒變時為 None（N' = N，順序不變）；有重建時回傳新的面</td></tr>
+  <tr><td class="f">topology_changed</td><td class="t">bool</td><td>是否有重建拓撲</td></tr>
+  <tr><td class="f">warnings</td><td class="t">list[str]</td><td>非致命警告，例如「偵測到自我交叉」；外掛層會顯示給使用者</td></tr>
+</table></div>
+
+<!-- ================================ 5 ================================ -->
+<h2 class="pb"><span class="no">5</span>函式規格</h2>
+<p>函式名稱是建議名稱，可以調整，但需要在 <code>get_api_info</code> 中能查到對應關係。所有函式失敗時一律拋出 <code>CoreError</code>（第 8 節）。</p>
+
+<div class="fn">
+  <h3>F1　get_api_info() → ApiInfo <span class="tag p0">P0</span></h3>
+  <div class="row"><b>用途</b><div>外掛層啟動時檢查相容性。</div>
+  <b>回傳</b><div><code>api_version</code>（例如 <code>"1.0.0"</code>）、<code>package_version</code>、<code>model_version</code>、<code>feature_names</code>、<code>methods</code>（支援的方法清單）。</div>
+  <b>效能</b><div>&lt; 10 ms；不可載入重的資源。</div></div>
+</div>
+
+<div class="fn">
+  <h3>F2　rank_methods(mesh, options=None) → Ranking <span class="tag p0">P0</span></h3>
+  <div class="row"><b>用途</b><div>計算特徵並給出四個方法的分數與建議順序。</div>
+  <b>參數</b><div><code>mesh: MeshInput</code>；<code>options: dict</code>（保留，可為 None）。</div>
+  <b>回傳</b><div><code>Ranking</code>（4.2）。<b>必須回傳全部四個方法的分數</b>，不能只回傳第一名。</div>
+  <b>錯誤</b><div><code>INVALID_MESH</code>、<code>MODEL_NOT_LOADED</code>、<code>MODEL_SCHEMA_MISMATCH</code></div>
+  <b>效能</b><div>每個 part &lt; 100 ms（參考規模，見第 9 節）。</div></div>
+</div>
+
+<div class="fn">
+  <h3>F3　extract(mesh, method, options=None) → Proxy <span class="tag p0">P0</span></h3>
+  <div class="row"><b>用途</b><div>用指定方法萃取骨架，並標出可拖曳的控制點。</div>
+  <b>參數</b><div><code>method</code>：<code>"M"</code>／<code>"OB"</code>／<code>"SL"</code>／<code>"CA"</code>（接受舊名 <code>"A"</code> 等同 <code>"M"</code>）。<br>
+  <code>options</code> 可包含：<code>n_controls</code>（M、SL 的控制點數量，未指定時用核心層預設值）、<code>seed</code>（CA）、<code>quality</code>（<code>"preview"</code> 或 <code>"full"</code>，CA 可用較快的預覽品質）。</div>
+  <b>回傳</b><div><code>Proxy</code>（4.3）。</div>
+  <b>錯誤</b><div><code>INVALID_MESH</code>、<code>NOT_WATERTIGHT</code>（需要封閉 mesh 的方法）、<code>DEGENERATE_GEOMETRY</code>、<code>UNSUPPORTED_METHOD</code></div>
+  <b>效能</b><div>M／OB／SL：每個 part &lt; 200 ms；CA：可以比較久，但需支援 F6。</div></div>
+</div>
+
+<div class="fn">
+  <h3>F4　bind(mesh, proxy, options=None) → Binding <span class="tag p0">P0</span></h3>
+  <div class="row"><b>用途</b><div>建立 mesh 與控制點之間的綁定，並產生預覽權重。</div>
+  <b>參數</b><div><code>mesh</code> 必須是產生 <code>proxy</code> 的同一個 mesh。</div>
+  <b>回傳</b><div><code>Binding</code>（4.4），其中 <code>preview</code> 必須符合第 7 節。</div>
+  <b>錯誤</b><div><code>BINDING_MISMATCH</code>（mesh 和 proxy 對不上）</div>
+  <b>效能</b><div>每個 part &lt; 500 ms。</div></div>
+</div>
+
+<div class="fn">
+  <h3>F5　deform(binding, control_points) → DeformResult <span class="tag p0">P0</span></h3>
+  <div class="row"><b>用途</b><div>放開滑鼠或輸出時，計算正式的變形結果。</div>
+  <b>參數</b><div><code>control_points: float64 (K, 3)</code>：所有控制點的<b>新絕對位置</b>（順序同 <code>control_indices</code>）。</div>
+  <b>回傳</b><div><code>DeformResult</code>（4.5）。</div>
+  <b>行為</b><div>必須是純函式：同一個 <code>binding</code> 可以重複呼叫，每次都從綁定時的原始狀態計算，不會累積上一次的結果。</div>
+  <b>效能</b><div>&lt; 200 ms。</div></div>
+</div>
+
+<div class="fn">
+  <h3>F6　長時間運算：進度回報與取消 <span class="tag p1">P1</span></h3>
+  <div class="row"><b>用途</b><div>讓 CA 等慢的運算不卡住介面。</div>
+  <b>做法</b><div>F3、F4 增加兩個可選參數：<code>progress(fraction: float, message: str)</code> 回呼，以及 <code>cancel</code>（具 <code>is_set()</code> 方法的物件，例如 <code>threading.Event</code>）。</div>
+  <b>要求</b><div>至少每 200 ms 回報一次進度並檢查取消；取消時拋出 <code>CANCELLED</code>，且不留下部分結果。</div></div>
+</div>
+
+<div class="fn">
+  <h3>F7　rank_methods_batch(meshes) → list <span class="tag p1">P1</span></h3>
+  <div class="row"><b>用途</b><div>一次處理多個 part，減少呼叫次數。</div>
+  <b>回傳</b><div>與輸入順序一致的清單；每個元素是 <code>Ranking</code> 或 <code>CoreError</code>（<b>單一 part 失敗不能讓整批失敗</b>）。</div></div>
+</div>
+
+<div class="fn">
+  <h3>F8　describe_methods() → list[MethodInfo] <span class="tag p1">P1</span></h3>
+  <div class="row"><b>用途</b><div>提供介面上要顯示的說明文字。</div>
+  <b>回傳</b><div>每個方法：<code>code</code>、<code>name</code>（例如「中心線」）、<code>description</code>（一兩句說明）、<code>requires_watertight</code>、<code>preview_exact</code>、<code>default_n_controls</code>。</div></div>
+</div>
+
+<div class="fn">
+  <h3>F9　serialize_binding(binding) → bytes ／ deserialize_binding(data) → Binding <span class="tag p2">P2</span></h3>
+  <div class="row"><b>用途</b><div>存檔後重新開啟時，可以繼續編輯而不用重新綁定。</div>
+  <b>要求</b><div>序列化內容要帶版本號；版本不相容時拋出 <code>BINDING_MISMATCH</code>，外掛層會改為重新萃取。</div></div>
+</div>
+
+<h3>5.1 呼叫範例（示意）</h3>
+<pre><span class="c"># 外掛層的呼叫方式示意，不是實作要求</span>
+info    = core.get_api_info()
+ranking = core.rank_methods(mesh)                     <span class="c"># Ranking</span>
+proxy   = core.extract(mesh, ranking.recommended)     <span class="c"># Proxy</span>
+binding = core.bind(mesh, proxy)                      <span class="c"># Binding（含 preview）</span>
+
+<span class="c"># 拖曳中：外掛層自己套用 binding.preview，不呼叫核心層</span>
+<span class="c"># 放開滑鼠：</span>
+new_c   = binding.control_rest.copy(); new_c[2] += (0.0, 0.0, 50.0)
+result  = core.deform(binding, new_c)                 <span class="c"># DeformResult</span></pre>
+
+<!-- ================================ 6 ================================ -->
+<h2 class="pb"><span class="no">6</span>四種方法的控制點語意</h2>
+<p>使用者在畫面上拖曳的是 <code>control_indices</code> 指到的點。控制點數量要<b>少而好選</b>，建議範圍如下（核心層可以調整預設值，但要在 F8 告知）。</p>
+
+<figure>
+<svg viewBox="0 0 680 180" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
+  <!-- M -->
+  <rect x="4" y="4" width="162" height="172" rx="9" fill="#fafbfc" stroke="#d9dee5"/>
+  <text x="85" y="24" font-size="12" font-weight="700" text-anchor="middle">M　中心線</text>
+  <path d="M60,40 C52,80 58,110 70,150 L92,150 C82,110 78,80 86,40 Z" fill="#e9ecef" stroke="#adb5bd"/>
+  <polyline points="73,44 70,72 71,100 76,126 81,148" fill="none" stroke="#4c5fd5" stroke-width="2"/>
+  <g fill="#4c5fd5"><circle cx="73" cy="44" r="4.5"/><circle cx="70" cy="72" r="4.5"/><circle cx="71" cy="100" r="4.5"/><circle cx="76" cy="126" r="4.5"/><circle cx="81" cy="148" r="4.5"/></g>
+  <text x="85" y="170" font-size="9.5" text-anchor="middle" fill="#5f6b7a">有序折線，4～8 個控制點</text>
+  <!-- OB -->
+  <rect x="176" y="4" width="162" height="172" rx="9" fill="#fafbfc" stroke="#d9dee5"/>
+  <text x="257" y="24" font-size="12" font-weight="700" text-anchor="middle">OB　外框</text>
+  <g stroke="#2b8a5e" stroke-width="1.6" fill="none">
+    <polygon points="212,62 282,50 306,72 236,84" fill="#e9f6ef"/>
+    <polygon points="212,128 282,116 306,138 236,150" stroke-dasharray="4 3"/>
+    <line x1="212" y1="62" x2="212" y2="128"/><line x1="282" y1="50" x2="282" y2="116" stroke-dasharray="4 3"/><line x1="306" y1="72" x2="306" y2="138"/><line x1="236" y1="84" x2="236" y2="150"/>
+  </g>
+  <g fill="#2b8a5e"><circle cx="212" cy="62" r="4.5"/><circle cx="282" cy="50" r="4.5"/><circle cx="306" cy="72" r="4.5"/><circle cx="236" cy="84" r="4.5"/></g>
+  <g fill="#fff" stroke="#2b8a5e" stroke-width="2"><circle cx="212" cy="128" r="4"/><circle cx="282" cy="116" r="4"/><circle cx="306" cy="138" r="4"/><circle cx="236" cy="150" r="4"/></g>
+  <text x="257" y="170" font-size="9.5" text-anchor="middle" fill="#5f6b7a">上層 4 點＋下層 4 點</text>
+  <!-- SL -->
+  <rect x="348" y="4" width="162" height="172" rx="9" fill="#fafbfc" stroke="#d9dee5"/>
+  <text x="429" y="24" font-size="12" font-weight="700" text-anchor="middle">SL　輪廓</text>
+  <polygon points="386,48 420,38 462,44 478,76 472,118 448,150 408,152 382,126 376,86" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/>
+  <g fill="#e8590c"><circle cx="386" cy="48" r="4.5"/><circle cx="420" cy="38" r="4.5"/><circle cx="462" cy="44" r="4.5"/><circle cx="478" cy="76" r="4.5"/><circle cx="472" cy="118" r="4.5"/><circle cx="448" cy="150" r="4.5"/><circle cx="408" cy="152" r="4.5"/><circle cx="382" cy="126" r="4.5"/><circle cx="376" cy="86" r="4.5"/></g>
+  <text x="429" y="170" font-size="9.5" text-anchor="middle" fill="#5f6b7a">封閉環，8～12 個控制點</text>
+  <!-- CA -->
+  <rect x="520" y="4" width="156" height="172" rx="9" fill="#fafbfc" stroke="#d9dee5"/>
+  <text x="598" y="24" font-size="12" font-weight="700" text-anchor="middle">CA　中軸球</text>
+  <path d="M548,60 C560,36 640,36 650,62 C662,92 640,104 630,118 C620,140 572,150 556,128 C540,108 538,80 548,60 Z" fill="#e9ecef" stroke="#adb5bd"/>
+  <g fill="#9c36b5" fill-opacity=".14" stroke="#9c36b5" stroke-width="1.2">
+    <circle cx="574" cy="70" r="20"/><circle cx="618" cy="64" r="18"/><circle cx="630" cy="94" r="14"/><circle cx="590" cy="110" r="22"/>
+  </g>
+  <g fill="#9c36b5"><circle cx="574" cy="70" r="4"/><circle cx="618" cy="64" r="4"/><circle cx="630" cy="94" r="4"/><circle cx="590" cy="110" r="4"/></g>
+  <text x="598" y="170" font-size="9.5" text-anchor="middle" fill="#5f6b7a">球心＋半徑，無連線</text>
+</svg>
+<figcaption><b>圖 5</b>　四種方法的控制點示意（實心點為控制點）。</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:9%">方法</th><th style="width:20%">控制點</th><th style="width:22%">roles</th><th style="width:20%">edges</th><th>拖曳時的預期行為</th></tr>
+  <tr><td><b>M</b></td><td>中心線上的節點，從一端排到另一端；預設 4～8 個</td><td><code>centerline_end</code>（兩端）、<code>centerline_node</code></td><td>相鄰節點依序相連</td><td>mesh 沿著新的中心線彎曲、伸長或縮短，截面形狀大致保持</td></tr>
+  <tr><td><b>OB</b></td><td>外框角點，最多 8 個（上層 4、下層 4；退化形狀可能較少）</td><td><code>upper_anchor</code>、<code>lower_anchor</code></td><td>上層環、下層環、上下對應的垂直邊</td><td>mesh 跟著外框做拉伸、斜切、錐形等變形</td></tr>
+  <tr><td><b>SL</b></td><td>輪廓上的點，依弧長均勻分布，封閉環；預設 8～12 個</td><td><code>silhouette_vertex</code></td><td>依序相連並封閉</td><td>mesh 在輪廓平面內跟著輪廓變形，厚度方向保持不變（輪廓平面外的位移怎麼處理，請在 F8 說明）</td></tr>
+  <tr><td><b>CA</b></td><td>中軸球的球心</td><td><code>medial_site</code></td><td>無（空陣列）</td><td>移動球心時帶動附近的 mesh；改半徑（之後的版本）做局部縮放</td></tr>
+</table>
+<p class="meta">註：舊版的研究腳本中，M 原名 A（<code>Skeleton_A</code>）。SL 原本直接輸出凸包上的所有點，數量不固定；這裡要求整理成少量的控制點。</p>
+
+<!-- ================================ 7 ================================ -->
+<h2 class="pb"><span class="no">7</span>預覽權重規格</h2>
+<p>拖曳時每一格只有約 16 毫秒（60 fps）。為了不在每一格都呼叫核心層，<code>bind</code> 需要額外提供一份<b>線性預覽權重 W</b>。拖曳中外掛層用下面的公式更新畫面：</p>
+
+<figure>
+<svg viewBox="0 0 680 170" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
+  <g font-size="13" font-weight="700" text-anchor="middle">
+    <!-- V -->
+    <rect x="20" y="30" width="56" height="110" rx="4" fill="#eef0fd" stroke="#4c5fd5"/><text x="48" y="90">V</text>
+    <text x="98" y="92">=</text>
+    <rect x="120" y="30" width="56" height="110" rx="4" fill="#f5f7fa" stroke="#8a94a3"/><text x="148" y="90">V₀</text>
+    <text x="198" y="92">+</text>
+    <!-- W grid -->
+    <rect x="220" y="30" width="200" height="110" rx="4" fill="#e9f6ef" stroke="#2b8a5e"/>
+  </g>
+  <g fill="#2b8a5e">
+    <rect x="232" y="40" width="22" height="9"/><rect x="262" y="40" width="22" height="9" fill-opacity=".5"/>
+    <rect x="262" y="56" width="22" height="9"/><rect x="292" y="56" width="22" height="9" fill-opacity=".4"/>
+    <rect x="292" y="72" width="22" height="9" fill-opacity=".7"/><rect x="322" y="72" width="22" height="9" fill-opacity=".3"/>
+    <rect x="322" y="88" width="22" height="9"/><rect x="352" y="104" width="22" height="9" fill-opacity=".6"/>
+    <rect x="382" y="104" width="22" height="9" fill-opacity=".4"/><rect x="382" y="120" width="22" height="9"/>
+  </g>
+  <text x="320" y="24" font-size="11" text-anchor="middle" fill="#2b8a5e" font-weight="700">W（稀疏）</text>
+  <g font-size="13" font-weight="700" text-anchor="middle">
+    <text x="440" y="92">·</text>
+    <rect x="458" y="56" width="56" height="58" rx="4" fill="#fff1e8" stroke="#d9480f"/><text x="486" y="90">ΔC</text>
+  </g>
+  <g font-size="10" fill="#5f6b7a" text-anchor="middle">
+    <text x="48" y="156">N × 3</text><text x="148" y="156">N × 3</text><text x="320" y="156">N × K</text><text x="486" y="130">K × 3</text>
+  </g>
+  <g font-size="10" fill="#1f2933">
+    <text x="532" y="44">V：預覽中的頂點</text>
+    <text x="532" y="64">V₀：綁定時的頂點</text>
+    <text x="532" y="84">W：預覽權重</text>
+    <text x="532" y="104">ΔC：控制點位移</text>
+    <text x="532" y="118" fill="#5f6b7a">＝ 目前位置 − control_rest</text>
+    <text x="532" y="140" fill="#5f6b7a">N：頂點數　K：控制點數</text>
+  </g>
+</svg>
+<figcaption><b>圖 6</b>　預覽公式 V = V₀ + W·ΔC。x、y、z 三個分量使用同一個 W。</figcaption>
+</figure>
+
+<div class="keep"><h3>7.1 PreviewWeights 欄位</h3>
+<table>
+  <tr><th>欄位</th><th>型別</th><th>說明</th></tr>
+  <tr><td class="f">format</td><td class="t">str</td><td>固定為 <code>"csr"</code>（壓縮稀疏列格式，與 <code>scipy.sparse.csr_matrix</code> 相同）</td></tr>
+  <tr><td class="f">shape</td><td class="t">(int, int)</td><td><code>(N, K)</code></td></tr>
+  <tr><td class="f">indptr</td><td class="t">int32 (N+1,)</td><td>CSR 的列指標</td></tr>
+  <tr><td class="f">indices</td><td class="t">int32 (nnz,)</td><td>CSR 的欄索引（控制點編號，對應 <code>control_indices</code> 的順序）</td></tr>
+  <tr><td class="f">data</td><td class="t">float32 或 float64 (nnz,)</td><td>權重值</td></tr>
+  <tr><td class="f">exact</td><td class="t">bool</td><td>預覽結果是否與 <code>deform</code> 的正式結果完全一致</td></tr>
+  <tr><td class="f">max_error_hint</td><td class="t">float 或 None</td><td>（選填）預覽與正式結果的大約最大誤差（文件單位），供外掛層判斷是否提示</td></tr>
+</table></div>
+
+<h3>7.2 必須滿足的性質</h3>
+<ol>
+  <li><b>平移一致</b>：所有控制點一起移動同一個向量 d 時，所有頂點也要移動 d。也就是 <b>W 的每一列總和為 1</b>（容許誤差 1e-6）。</li>
+  <li><b>零位移不變</b>：ΔC = 0 時，V = V₀。</li>
+  <li><b>稀疏</b>：每個頂點受影響的控制點建議不超過 16 個（每列非零值 ≤ 16），以確保拖曳時的運算量。</li>
+  <li><b>允許近似</b>：非線性的變形（例如 M 沿曲線彎曲時的旋轉）可以只給線性近似，<code>exact</code> 設為 False。放開滑鼠後外掛層會以 <code>deform</code> 的結果取代預覽。</li>
+  <li><b>對應正確</b>：W 的欄順序必須和 <code>control_indices</code>、<code>control_rest</code> 的順序一致。</li>
+</ol>
+
+<div class="box core">
+  <h3>為什麼需要預覽權重</h3>
+  <p>拖曳時如果每一格都呼叫 <code>deform</code>，運算和資料轉換的時間很難壓在 16 毫秒內。預覽權重讓外掛層只做一次稀疏矩陣乘法（大約「頂點數 × 每列非零值」次乘加），核心層的演算法仍然只存在核心層，外掛層不需要知道變形的細節。</p>
+  <p class="meta" style="margin:0">建議（非強制）：OB 可用三線性插值（8 角點）、SL 可用平面上的 mean value coordinates、CA 可用依距離加權的球心權重；這三種本身就是線性的，可以給出 <code>exact = True</code>。</p>
+</div>
+
+<!-- ================================ 8 ================================ -->
+<h2 class="pb"><span class="no">8</span>錯誤處理</h2>
+<p>所有失敗都拋出同一種例外 <code>CoreError</code>，欄位為：<code>code</code>（下表）、<code>message</code>（給開發人員看的說明）、<code>part_id</code>（可為 None）、<code>details</code>（dict，可為空）。</p>
+<table>
+  <tr><th style="width:26%">code</th><th style="width:38%">情況</th><th>外掛層的處理</th></tr>
+  <tr><td class="f">INVALID_MESH</td><td>頂點少於 3 個、含 NaN／Inf、沒有有效面</td><td>提示使用者檢查該 part</td></tr>
+  <tr><td class="f">NOT_WATERTIGHT</td><td>方法需要封閉 mesh，但輸入不封閉或法向不一致</td><td>提示並建議其他方法（由使用者決定）</td></tr>
+  <tr><td class="f">DEGENERATE_GEOMETRY</td><td>形狀退化（共線、共面），無法用此方法萃取</td><td>提示並建議其他方法</td></tr>
+  <tr><td class="f">TOO_LARGE</td><td>超過核心層能在合理時間內處理的規模</td><td>提示使用者先減面</td></tr>
+  <tr><td class="f">UNSUPPORTED_METHOD</td><td>方法代碼不認得</td><td>視為外掛層錯誤</td></tr>
+  <tr><td class="f">MODEL_NOT_LOADED</td><td>模型檔不存在或載入失敗</td><td>停用自動推薦，只允許手動選方法</td></tr>
+  <tr><td class="f">MODEL_SCHEMA_MISMATCH</td><td>模型的特徵名稱或順序與程式不一致</td><td>同上，並記錄版本資訊</td></tr>
+  <tr><td class="f">BINDING_MISMATCH</td><td>binding 與 mesh／控制點數量不符，或序列化版本不相容</td><td>重新萃取與綁定</td></tr>
+  <tr><td class="f">CANCELLED</td><td>使用者取消長時間運算</td><td>不顯示錯誤</td></tr>
+  <tr><td class="f">INTERNAL</td><td>其他非預期錯誤</td><td>顯示錯誤並請使用者回報（附 part 資料）</td></tr>
+</table>
+<div class="box must"><b>禁止：</b>任何失敗都不能自動改用其他方法回傳結果，也不能回傳空的 Proxy 假裝成功。</div>
+
+<!-- ================================ 9 ================================ -->
+<h2><span class="no">9</span>效能要求</h2>
+<p>以下以<b>參考規模：每個 part 約 50,000 個頂點</b>、一般筆電 CPU（無獨立顯卡）為準。實際資料的規模確定後再更新。</p>
+<table>
+  <tr><th style="width:36%">操作</th><th style="width:22%">目標時間</th><th>備註</th></tr>
+  <tr><td><code>get_api_info</code></td><td>&lt; 10 ms</td><td>啟動時呼叫</td></tr>
+  <tr><td><code>rank_methods</code></td><td>&lt; 100 ms／part</td><td>框選 10 個 part 時總計約 1 秒內</td></tr>
+  <tr><td><code>extract</code>（M／OB／SL）</td><td>&lt; 200 ms／part</td><td></td></tr>
+  <tr><td><code>extract</code>（CA）</td><td>數秒內／part</td><td>必須支援 F6（進度、取消）；<b>不可依賴 GPU／CUDA</b></td></tr>
+  <tr><td><code>bind</code></td><td>&lt; 500 ms／part</td><td>結果會被快取，只在萃取或切換方法時呼叫</td></tr>
+  <tr><td><code>deform</code></td><td>&lt; 200 ms</td><td>放開滑鼠時呼叫</td></tr>
+  <tr><td>模型載入</td><td>&lt; 2 s</td><td>只在第一次使用時載入</td></tr>
+</table>
+
+<!-- ================================ 10 ================================ -->
+<div class="keep"><h2><span class="no">10</span>執行環境要求</h2>
+<table>
+  <tr><th style="width:24%">項目</th><th>要求</th></tr>
+  <tr><td>Python 版本</td><td>Rhino 8 方案：<b>相容 Python 3.9</b>。Rhino 7 方案（附錄 A）：版本不限，但需能打包成獨立執行檔。</td></tr>
+  <tr><td>相依套件</td><td>提供 <code>requirements.txt</code> 並<b>鎖定版本</b>；只使用有 Windows wheel 的套件；不得依賴 CUDA。Open3D 等只用於除錯的套件不可列為必要相依。</td></tr>
+  <tr><td>執行緒</td><td>函式要能在背景執行緒呼叫；不同 part 可以同時呼叫（不可共用可變的全域狀態，模型載入後只讀）。</td></tr>
+  <tr><td>模型載入</td><td>提供 <code>initialize(model_path=None)</code> 或在第一次使用時自動載入；模型檔隨套件交付。</td></tr>
+  <tr><td>輸出訊息</td><td>使用 Python <code>logging</code>，不使用 <code>print</code>；不顯示進度條（tqdm 等）。</td></tr>
+  <tr><td>檔案</td><td>不在任何位置寫入檔案（除非函式參數明確要求）。</td></tr>
+</table></div>
+
+<!-- ================================ 11 ================================ -->
+<h2 class="pb"><span class="no">11</span>版本管理</h2>
+<ul>
+  <li><code>api_version</code> 採用語意化版本（主版號.次版號.修訂號）：
+    <ul>
+      <li>主版號：改了函式名稱、參數或欄位意義（不相容）。</li>
+      <li>次版號：新增函式或選填欄位（相容）。</li>
+      <li>修訂號：只修錯誤、改演算法內部，介面不變。</li>
+    </ul></li>
+  <li>外掛層啟動時檢查主版號；主版號不同就拒絕使用並提示更新。</li>
+  <li><code>model_version</code> 與 <code>api_version</code> 分開管理；更換模型時更新 <code>model_version</code>。</li>
+  <li>每次發佈附上變更紀錄（CHANGELOG），說明介面或行為的改變。</li>
+  <li>要移除的功能，先標記為「即將移除」至少一個次版號，再於下一個主版號移除。</li>
+</ul>
+
+<!-- ================================ 12 ================================ -->
+<h2><span class="no">12</span>交付物與驗收</h2>
+<div class="keep"><h3>12.1 交付物</h3>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:30%">項目</th><th>內容</th></tr>
+  <tr><td>1</td><td>Python 套件</td><td>可以 <code>import</code> 的套件（建議名稱 <code>mpd_core</code>），含第 5 節的函式</td></tr>
+  <tr><td>2</td><td>模型檔</td><td>訓練好的分類模型，附 <code>model_version</code>、特徵名稱與順序、訓練資料說明</td></tr>
+  <tr><td>3</td><td>requirements.txt</td><td>鎖定版本的相依套件清單</td></tr>
+  <tr><td>4</td><td>範例資料（golden）</td><td>至少 12 個 part（四種方法各 3 個以上）：輸入 mesh、預期的 Ranking、Proxy、Binding 摘要、一組控制點位移與對應的 DeformResult</td></tr>
+  <tr><td>5</td><td>單元測試</td><td>核心層自己的測試，可在命令列執行</td></tr>
+  <tr><td>6</td><td>CHANGELOG</td><td>版本與變更紀錄</td></tr>
+</table></div>
+
+<h3>12.2 驗收清單（P0 範圍）</h3>
+<ul class="check">
+  <li>import 套件時沒有任何輸出、視窗或檔案讀寫</li>
+  <li><code>get_api_info</code> 回傳正確的版本與方法清單</li>
+  <li><code>rank_methods</code> 回傳四個方法的分數且總和為 1</li>
+  <li>四種方法的 <code>extract</code> 都回傳符合 4.3 的 Proxy，控制點數量符合第 6 節</li>
+  <li>輸出座標與輸入在同一座標系（沒有旋轉）</li>
+  <li><code>bind</code> 的預覽權重符合 7.2 的五個性質（可用自動測試驗證）</li>
+  <li><code>deform</code> 在拓撲不變時回傳相同數量、相同順序的頂點；重複呼叫結果一致</li>
+  <li>失敗情況回傳第 8 節的錯誤碼，不會改用其他方法</li>
+  <li>在參考規模下符合第 9 節的效能目標</li>
+  <li>golden 範例資料可重現</li>
+</ul>
+
+<!-- ================================ 附錄 A ================================ -->
+<h2 class="pb"><span class="no">A</span>附錄：服務模式對應（Rhino 7 備案）</h2>
+<p>如果最後採用 Rhino 7，核心層不能在 Rhino 內執行，需要以<b>本機服務</b>的形式提供同一套 API。函式名稱、資料欄位、錯誤碼完全沿用本文件，只是傳輸方式不同。</p>
+<table>
+  <tr><th style="width:24%">項目</th><th>約定</th></tr>
+  <tr><td>協定</td><td>JSON-RPC 2.0，透過 <code>http://127.0.0.1:&lt;port&gt;</code>；只接受本機連線</td></tr>
+  <tr><td>方法名稱</td><td>與第 5 節相同，例如 <code>"rank_methods"</code>、<code>"extract"</code></td></tr>
+  <tr><td>陣列編碼</td><td><code>{"dtype": "float64", "shape": [N, 3], "data": "&lt;base64，little-endian&gt;"}</code></td></tr>
+  <tr><td>mesh 快取</td><td>新增 <code>register_mesh(mesh) → mesh_id</code>；之後的呼叫用 <code>mesh_id</code> 代替整個 mesh，避免重複傳送大量資料</td></tr>
+  <tr><td>Binding</td><td>服務端保存 Binding 的內部狀態，回傳 <code>binding_id</code>、<code>control_rest</code>、<code>preview</code>；<code>deform</code> 用 <code>binding_id</code> 呼叫</td></tr>
+  <tr><td>錯誤</td><td>JSON-RPC 的 <code>error.data</code> 帶 <code>code</code>、<code>message</code>、<code>part_id</code>、<code>details</code></td></tr>
+  <tr><td>生命週期</td><td>命令列參數指定連接埠；提供 <code>get_api_info</code> 當健康檢查；提供 <code>shutdown</code></td></tr>
+  <tr><td>打包</td><td>以 PyInstaller 等工具打包成單一執行檔，使用者不需安裝 Python</td></tr>
+</table>
+<pre><span class="c">// 請求範例</span>
+{"jsonrpc": "2.0", "id": 7, "method": "extract",
+ "params": {"mesh_id": "m-01", "method": "SL", "options": {"n_controls": 10}}}
+
+<span class="c">// 回應範例（points 省略）</span>
+{"jsonrpc": "2.0", "id": 7, "result": {"part_id": "3f2a…", "method": "SL",
+ "points": {"dtype": "float64", "shape": [10, 3], "data": "…"},
+ "control_indices": {"dtype": "int32", "shape": [10], "data": "…"}, "closed": true}}</pre>
+
+<!-- ================================ 附錄 B ================================ -->
+<h2><span class="no">B</span>附錄：待雙方確認事項</h2>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:40%">議題</th><th>外掛層的建議</th></tr>
+  <tr><td>1</td><td>Rhino 版本（8 或 7）</td><td>建議 Rhino 8，核心層需相容 Python 3.9</td></tr>
+  <tr><td>2</td><td>實際 part 的頂點數分布</td><td>依此更新第 9 節的參考規模</td></tr>
+  <tr><td>3</td><td>M 與 SL 的預設控制點數量，以及是否開放外掛層調整</td><td>核心層給預設值，外掛層可用 <code>n_controls</code> 調整</td></tr>
+  <tr><td>4</td><td>SL 控制點在輪廓平面外的位移如何處理</td><td>由核心層決定並在 F8 說明</td></tr>
+  <tr><td>5</td><td>CA 沒有 GPU 時的品質與速度取捨</td><td>提供 <code>quality = "preview"</code> 與 <code>"full"</code> 兩種</td></tr>
+  <tr><td>6</td><td><code>deform</code> 是否可能改變拓撲（重建）</td><td>第一版只做拓撲不變的變形</td></tr>
+  <tr><td>7</td><td>分類模型是否以「按家具分組」的方式驗證</td><td>建議補做，作為推薦準確度的參考</td></tr>
+  <tr><td>8</td><td>正式 API 完成前的過渡方案</td><td>外掛層先用既有的 Rhino 整合原型當替身開發介面</td></tr>
+</table>
+
+</body>
+</html>
