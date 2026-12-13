@@ -1,0 +1,283 @@
+[
+ {
+  "file": "3D_mesh_IOU.py",
+  "lines": 220,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "alphashape",
+   "matplotlib",
+   "numpy",
+   "os",
+   "shapely",
+   "trimesh"
+  ],
+  "top_level_statements": 1,
+  "has_main_guard": true,
+  "flags": {
+   "plt.show": 1
+  }
+ },
+ {
+  "file": "Classifier/Classify_0412.py",
+  "lines": 328,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "collections",
+   "numpy",
+   "os",
+   "pandas",
+   "sklearn",
+   "trimesh"
+  ],
+  "top_level_statements": 51,
+  "has_main_guard": false,
+  "flags": {}
+ },
+ {
+  "file": "Classifier/Classify_14F_0421.py",
+  "lines": 500,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "collections",
+   "numpy",
+   "os",
+   "pandas",
+   "scipy",
+   "sklearn",
+   "trimesh"
+  ],
+  "top_level_statements": 49,
+  "has_main_guard": false,
+  "flags": {}
+ },
+ {
+  "file": "Classifier/Classify_Pro.py",
+  "lines": 255,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "csv",
+   "numpy",
+   "os",
+   "pandas",
+   "sys",
+   "torch",
+   "tqdm",
+   "trimesh"
+  ],
+  "top_level_statements": 8,
+  "has_main_guard": true,
+  "flags": {
+   "cuda/GPU": 3
+  }
+ },
+ {
+  "file": "Classifier/Classify_Rounting_Tree_0413.py",
+  "lines": 252,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "collections",
+   "numpy",
+   "os",
+   "pandas",
+   "sklearn",
+   "trimesh"
+  ],
+  "top_level_statements": 41,
+  "has_main_guard": false,
+  "flags": {}
+ },
+ {
+  "file": "Classifier/exp0_ns_dict_feature_mapping_with_mesh_stats.py",
+  "lines": 905,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "collections",
+   "json",
+   "numpy",
+   "os",
+   "pandas",
+   "re",
+   "scipy",
+   "sklearn",
+   "trimesh"
+  ],
+  "top_level_statements": 99,
+  "has_main_guard": false,
+  "flags": {}
+ },
+ {
+  "file": "Classifier/exp1_threshold_only_no_surface_scores.py",
+  "lines": 750,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "collections",
+   "json",
+   "numpy",
+   "os",
+   "pandas",
+   "re",
+   "scipy",
+   "sklearn",
+   "trimesh"
+  ],
+  "top_level_statements": 72,
+  "has_main_guard": false,
+  "flags": {}
+ },
+ {
+  "file": "Classifier/exp2_rf_only_no_surface_scores.py",
+  "lines": 665,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "collections",
+   "json",
+   "numpy",
+   "os",
+   "pandas",
+   "re",
+   "scipy",
+   "sklearn",
+   "trimesh"
+  ],
+  "top_level_statements": 77,
+  "has_main_guard": false,
+  "flags": {}
+ },
+ {
+  "file": "Classifier/exp3_rf_probability_routing_no_surface_scores.py",
+  "lines": 843,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "collections",
+   "json",
+   "numpy",
+   "os",
+   "pandas",
+   "re",
+   "scipy",
+   "sklearn",
+   "trimesh"
+  ],
+  "top_level_statements": 80,
+  "has_main_guard": false,
+  "flags": {}
+ },
+ {
+  "file": "Extractor/Rename.py",
+  "lines": 24,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "numpy",
+   "os",
+   "trimesh"
+  ],
+  "top_level_statements": 5,
+  "has_main_guard": false,
+  "flags": {}
+ },
+ {
+  "file": "Extractor/Skeleton_A_0412.py",
+  "lines": 86,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "numpy",
+   "open3d",
+   "os",
+   "scipy",
+   "sklearn",
+   "trimesh"
+  ],
+  "top_level_statements": 41,
+  "has_main_guard": false,
+  "flags": {
+   "open3d 視窗": 4
+  }
+ },
+ {
+  "file": "Extractor/Skeleton_CA_0412.py",
+  "lines": 138,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "numpy",
+   "os",
+   "time",
+   "torch",
+   "tqdm",
+   "trimesh",
+   "utils"
+  ],
+  "top_level_statements": 30,
+  "has_main_guard": false,
+  "flags": {
+   "cuda/GPU": 8
+  }
+ },
+ {
+  "file": "Extractor/Surface_OB_0412.py",
+  "lines": 188,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "numpy",
+   "open3d",
+   "os",
+   "time",
+   "trimesh"
+  ],
+  "top_level_statements": 50,
+  "has_main_guard": false,
+  "flags": {
+   "open3d 視窗": 2,
+   "寫死路徑": 1
+  }
+ },
+ {
+  "file": "Extractor/Surface_SL_0412.py",
+  "lines": 104,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "numpy",
+   "open3d",
+   "os",
+   "scipy",
+   "sklearn",
+   "time",
+   "trimesh"
+  ],
+  "top_level_statements": 36,
+  "has_main_guard": false,
+  "flags": {
+   "open3d 視窗": 2
+  }
+ },
+ {
+  "file": "Feature Plot All.py",
+  "lines": 162,
+  "py39_parse": "OK",
+  "compile": "OK",
+  "imports": [
+   "matplotlib",
+   "numpy",
+   "os",
+   "pandas"
+  ],
+  "top_level_statements": 38,
+  "has_main_guard": false,
+  "flags": {
+   "寫死路徑": 2
+  }
+ }
+]
