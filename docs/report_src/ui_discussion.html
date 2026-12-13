@@ -58,12 +58,12 @@
 <h1>使用者介面討論稿</h1>
 <div class="subtitle">多路徑骨架萃取與編輯外掛：極簡互動設計（Rhino 8）</div>
 <table class="meta">
-  <tr><td>文件版本</td><td>v0.3（討論稿；Bake 相關的三項已定案）</td></tr>
+  <tr><td>文件版本</td><td>v1.0（所有問題已定案）</td></tr>
   <tr><td>日期</td><td>2026-12-13</td></tr>
   <tr><td>範圍</td><td>外掛層的使用者介面與互動：使用者看到什麼、怎麼操作。不涉及核心演算法</td></tr>
   <tr><td>前提</td><td>Rhino 8、外掛層以 Python 3 實作；核心層 API 依《核心層 API 介面規格書》一次交付</td></tr>
-  <tr><td>版本紀錄</td><td>v0.1 面板版 → v0.2 極簡版（無面板、↑↓ 換骨架）→ v0.3 框選整件家具、點線條編輯、Bake 設定視窗</td></tr>
-  <tr><td>相關文件</td><td>《外掛層開發計劃書（Rhino 8）v0.2》、《核心層 API 介面規格書 v0.2》、《Rhino 7 與 Rhino 8 方案比較 v1.1》</td></tr>
+  <tr><td>版本紀錄</td><td>v0.1 面板版 → v0.2 極簡版（無面板、↑↓ 換骨架）→ v0.3 框選整件家具、點線條編輯、Bake 設定視窗 → v1.0 全部定案（指令名稱 <code>MPD</code>）</td></tr>
+  <tr><td>相關文件</td><td>《外掛層開發計劃書（Rhino 8）v0.3》、《核心層 API 介面規格書 v0.2》、《Rhino 7 與 Rhino 8 方案比較 v1.1》</td></tr>
 </table>
 
 <div class="box plug" style="margin-top:12px">
@@ -94,7 +94,7 @@
   <li>設計演變：與面板版的差異</li>
   <li>風險與要先驗證的事</li>
   <li>情境演練</li>
-  <li>決策紀錄與待決問題</li>
+  <li>決策紀錄</li>
   <li>相關文件的同步狀態</li>
 </ol>
 
@@ -136,7 +136,7 @@
 
 <table class="keep">
   <tr><th style="width:14%">步驟</th><th style="width:38%">使用者做的事</th><th>畫面</th></tr>
-  <tr><td>① 框選</td><td>框選整件家具，按工具列按鈕（或先按按鈕再框選）</td><td>非 mesh 物件自動略過，指令列提示略過幾個</td></tr>
+  <tr><td>① 框選</td><td>框選整件家具，執行 <code>MPD</code>（工具列一個按鈕；也可以先執行再框選）</td><td>非 mesh 物件自動略過，指令列提示略過幾個</td></tr>
   <tr><td>② 全部出現</td><td>不用做任何事</td><td>骨架線一個一個出現（算好一個顯示一個），全部 mesh 半透明、變淡</td></tr>
   <tr><td>③ 聚焦</td><td>點某個 part（點它的 mesh 或骨架線都可以）</td><td>這個 part 骨架線加深、控制點出現；其他 part 骨架線照常顯示</td></tr>
   <tr><td>③ 換骨架</td><td>↑／↓</td><td>只換<b>聚焦中的 part</b>，其他 part 不受影響</td></tr>
@@ -449,22 +449,22 @@
 <div class="box plug">全程：只有最後一個設定視窗；使用者沒看到任何方法名稱。</div>
 
 <!-- ================================ 11 ================================ -->
-<h2><span class="no">11</span>決策紀錄與待決問題</h2>
+<h2><span class="no">11</span>決策紀錄</h2>
 <table class="keep">
   <tr><th style="width:6%">#</th><th style="width:44%">問題</th><th>建議／決定</th></tr>
-  <tr><td>Q1</td><td>骨架顏色：全部同一色，還是依種類不同色（但不標名稱）</td><td>建議：同一色；聚焦中的 part 加深</td></tr>
-  <tr><td>Q2</td><td>要不要顯示 ●○○ 位置指示</td><td>建議：顯示在聚焦中的 part 旁；指令列選項可關閉</td></tr>
+  <tr><td>Q1</td><td>骨架顏色：全部同一色，還是依種類不同色（但不標名稱）</td><td><b>✅ 已定案：全部同一色；聚焦中的 part 加粗加深</b></td></tr>
+  <tr><td>Q2</td><td>要不要顯示 ●○○ 位置指示</td><td><b>✅ 已定案：顯示在聚焦中的 part 旁；指令列選項可關閉</b></td></tr>
   <tr><td>Q3</td><td>要不要 Shift+Enter「用上次設定直接 Bake」</td><td><b>✅ 已定案：要</b></td></tr>
   <tr><td>Q4</td><td>再次 Bake 時取代上次的輸出，還是另存</td><td><b>✅ 已定案：預設取代，視窗中可選另存</b></td></tr>
   <tr><td>Q5</td><td>Bake 視窗的欄位</td><td><b>✅ 已定案：照第 5.2 節</b></td></tr>
-  <tr><td>Q6</td><td>指令名稱</td><td>建議盡早決定，例如 <code>MPD</code> 或一個產品名</td></tr>
+  <tr><td>Q6</td><td>指令名稱</td><td><b>✅ 已定案：主指令為 <code>MPD</code>，另有 <code>MPD_ResetPreference</code></b></td></tr>
 </table>
 
 <!-- ================================ 12 ================================ -->
 <h2><span class="no">12</span>相關文件的同步狀態</h2>
 <table class="keep">
   <tr><th style="width:36%">文件</th><th>狀態</th></tr>
-  <tr><td>《外掛層開發計劃書（Rhino 8）》v0.2</td><td>✅ 已同步：拿掉面板、1 個主指令、新介面示意圖、Bake 設定視窗、P1 新增三項驗證、時程重排</td></tr>
+  <tr><td>《外掛層開發計劃書（Rhino 8）》v0.3</td><td>✅ 已同步：拿掉面板、1 個主指令、新介面示意圖、Bake 設定視窗、P1 新增三項驗證、時程重排</td></tr>
   <tr><td>《核心層 API 介面規格書》v0.2</td><td>✅ 已同步：函式不變；補充「外掛層的呼叫模式」、<code>Ranking.order</code> 須含全部四個方法、OB 角點固定順序</td></tr>
   <tr><td>《Rhino 7 與 Rhino 8 方案比較》v1.1</td><td>✅ 已同步：操作流程描述</td></tr>
 </table>

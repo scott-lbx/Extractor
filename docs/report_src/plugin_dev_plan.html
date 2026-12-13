@@ -58,11 +58,11 @@
 <h1>外掛層開發計劃書</h1>
 <div class="subtitle">多路徑骨架萃取與編輯外掛（Rhino 8 版）</div>
 <table class="meta">
-  <tr><td>文件版本</td><td>v0.2（草案）</td></tr>
+  <tr><td>文件版本</td><td>v0.3（草案）</td></tr>
   <tr><td>日期</td><td>2026-12-13</td></tr>
   <tr><td>適用範圍</td><td>外掛層（使用者端）：介面、互動、預覽顯示、狀態管理、Bake、打包</td></tr>
   <tr><td>相關文件</td><td>《Rhino 7 與 Rhino 8 方案比較 v1.1》、《核心層 API 介面規格書 v0.2》</td></tr>
-  <tr><td>修訂紀錄</td><td>v0.2：介面改為極簡互動（無面板、使用者不需知道萃取方法）；↑↓ 切換骨架；點線條或控制點編輯；新增 Bake 設定視窗；技術驗證項目與時程內容重新安排</td></tr>
+  <tr><td>修訂紀錄</td><td>v0.2：介面改為極簡互動（無面板、使用者不需知道萃取方法）；↑↓ 切換骨架；點線條或控制點編輯；新增 Bake 設定視窗；技術驗證項目與時程內容重新安排。v0.3：介面決策全部定案，主指令名稱定為 <code>MPD</code></td></tr>
 </table>
 
 <div class="box info" style="margin-top:12px">
@@ -148,7 +148,7 @@
   <tr><th style="width:50%">本計劃範圍內（外掛層）</th><th>本計劃範圍外（核心層負責）</th></tr>
   <tr><td>
     <ul style="margin:0 0 0 16px">
-      <li>單一主指令、聚焦與 ↑↓ 切換骨架</li>
+      <li>單一主指令 <code>MPD</code>、聚焦與 ↑↓ 切換骨架</li>
       <li>骨架線、控制點、半透明 mesh 的顯示</li>
       <li>點線條／點／面的選取判定，Gumball 拖曳與即時預覽</li>
       <li>Bake 設定視窗（圖層、群組、屬性）</li>
@@ -194,7 +194,7 @@
   <g font-size="11" text-anchor="middle">
     <rect x="22" y="40" width="636" height="50" rx="8" fill="#eef0fd" stroke="#c5ccf5"/>
     <text x="40" y="69" text-anchor="start" font-weight="700" fill="#4c5fd5" font-size="10.5">介面層</text>
-    <rect x="100" y="48" width="170" height="34" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="185" y="69">主指令（單一指令）</text>
+    <rect x="100" y="48" width="170" height="34" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="185" y="69">主指令 MPD</text>
     <rect x="280" y="48" width="170" height="34" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="365" y="69">Bake 設定視窗（Eto）</text>
     <rect x="460" y="48" width="190" height="34" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="555" y="69">指令列提示與訊息</text>
   </g>
@@ -329,7 +329,7 @@
 <h3>4.1 操作一覽</h3>
 <table>
   <tr><th style="width:38%">操作</th><th>結果</th></tr>
-  <tr><td>框選整件家具的 parts → 執行主指令（工具列一個按鈕）</td><td>每個 part 陸續出現預設骨架；所有 mesh 半透明、變淡；非 mesh 物件自動略過</td></tr>
+  <tr><td>框選整件家具的 parts → 執行 <code>MPD</code>（工具列一個按鈕）</td><td>每個 part 陸續出現預設骨架；所有 mesh 半透明、變淡；非 mesh 物件自動略過</td></tr>
   <tr><td>滑鼠移到 part 或骨架線上</td><td>高亮，表示可以點</td></tr>
   <tr><td>點 part 的 mesh 或骨架線</td><td>聚焦這個 part（同一時間只有一個）；其他 part 的骨架線照常顯示</td></tr>
   <tr><td><b>↓／↑</b></td><td>聚焦中的 part 換下一種／上一種骨架（循環）</td></tr>
@@ -369,10 +369,10 @@
 <h3>4.4 視覺規則</h3>
 <table class="keep">
   <tr><th style="width:22%">項目</th><th>規則</th></tr>
-  <tr><td>骨架顏色</td><td>全部同一個顏色，不依方法區分；聚焦中的 part 加粗加深</td></tr>
+  <tr><td>骨架顏色</td><td>全部同一個顏色，不依方法區分；聚焦中的 part 加粗加深（已定案）</td></tr>
   <tr><td>半透明 mesh</td><td>編輯期間暫時隱藏原物件，由 Conduit 畫半透明 mesh；<b>不修改物件屬性</b>，離開或 Bake 後恢復原狀</td></tr>
   <tr><td>控制點</td><td>只在聚焦中的 part 顯示；固定螢幕尺寸；滑鼠移上去放大；選取時加黃色外框</td></tr>
-  <tr><td>位置指示</td><td>聚焦中的 part 旁顯示 ●○○（第幾種骨架、共幾種）；指令列選項可關閉</td></tr>
+  <tr><td>位置指示</td><td>聚焦中的 part 旁顯示 ●○○（第幾種骨架、共幾種）；指令列選項可關閉（已定案）</td></tr>
   <tr><td>拖曳中</td><td>mesh 即時變形，原形以淡灰線框顯示</td></tr>
   <tr><td>計算中／錯誤／警告</td><td>虛線轉動／外框紅色／外框橘色；指令列一行說明，不跳對話框</td></tr>
 </table>
@@ -454,7 +454,7 @@
 <h3>4.6 指令</h3>
 <table class="keep">
   <tr><th style="width:26%">指令</th><th>功能</th></tr>
-  <tr><td>主指令（名稱待定，例如 <code>MPD</code>）</td><td>整個流程只有這一個指令：框選 → 骨架編輯 → Bake／離開。指令列選項：<code>Bake</code>、<code>離開</code>、<code>位置指示</code>（開／關）、<code>顯示方法名稱</code>（研究用，預設關閉）</td></tr>
+  <tr><td><code>MPD</code>（主指令）</td><td>整個流程只有這一個指令：框選 → 骨架編輯 → Bake／離開。指令列選項：<code>Bake</code>、<code>離開</code>、<code>位置指示</code>（開／關）、<code>顯示方法名稱</code>（研究用，預設關閉）</td></tr>
   <tr><td><code>MPD_ResetPreference</code></td><td>清除偏好紀錄，回到核心層原始順序（平常用不到）</td></tr>
 </table>
 
