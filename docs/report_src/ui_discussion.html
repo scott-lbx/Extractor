@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>使用者介面討論稿</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 19mm 16mm; }
+  :root{
+    --ink:#1f2933; --muted:#5f6b7a; --line:#d9dee5; --bg:#f5f7fa;
+    --plugin:#4c5fd5; --plugin-bg:#eef0fd;
+    --core:#2b8a5e;   --core-bg:#e9f6ef;
+    --blue:#1971c2;   --blue-bg:#e8f2fc;
+    --warn:#d9480f;   --warn-bg:#fff1e8;
+    --mM:#4c5fd5; --mOB:#2b8a5e; --mSL:#e8590c; --mCA:#9c36b5;
+  }
+  *{ box-sizing:border-box; }
+  body{ font-family:"Noto Sans CJK TC",sans-serif; color:var(--ink); font-size:10pt; line-height:1.62; margin:0; }
+  h1{ font-size:21pt; line-height:1.3; margin:0 0 4px; }
+  h2{ font-size:13.5pt; margin:20px 0 8px; padding-bottom:4px; border-bottom:2px solid var(--ink); break-after:avoid; }
+  h2 .no{ display:inline-block; min-width:28px; color:var(--plugin); }
+  h3{ font-size:11pt; margin:13px 0 5px; break-after:avoid; }
+  p{ margin:5px 0; }
+  ul,ol{ margin:4px 0 6px 20px; padding:0; } li{ margin:2px 0; }
+  code{ font-family:"Noto Sans Mono CJK TC",monospace; font-size:9pt; background:#f1f3f5; padding:0 3px; border-radius:3px; }
+  .subtitle{ color:var(--muted); font-size:11pt; margin-bottom:10px; }
+  .meta{ font-size:9pt; color:var(--muted); }
+  .meta td{ border:none; padding:1px 14px 1px 0; }
+  .meta td:first-child{ white-space:nowrap; }
+  table{ width:100%; border-collapse:collapse; font-size:9pt; margin:6px 0 8px; }
+  table.keep{ break-inside:avoid; }
+  th,td{ border:1px solid var(--line); padding:4px 7px; vertical-align:top; }
+  th{ background:var(--bg); text-align:left; white-space:nowrap; }
+  tr{ break-inside:avoid; }
+  .box{ border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:8px 0; break-inside:avoid; }
+  .box.info{ border-color:var(--blue); background:var(--blue-bg); }
+  .box.plug{ border-color:var(--plugin); background:var(--plugin-bg); }
+  .box.warn{ border-color:var(--warn); background:var(--warn-bg); }
+  .box h3{ margin-top:0; }
+  figure{ margin:10px 0 12px; break-inside:avoid; }
+  figure svg{ width:100%; height:auto; display:block; }
+  figcaption{ font-size:8.8pt; color:var(--muted); text-align:center; margin-top:3px; }
+  figcaption b{ color:var(--ink); }
+  .pb{ break-before:page; }
+  .keep{ break-inside:avoid; }
+  .toc{ columns:2; column-gap:24px; font-size:9.5pt; margin:6px 0 0; padding-left:18px; }
+  .kpi{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:8px 0; }
+  .kpi div{ border:1px solid var(--line); border-radius:8px; padding:7px 9px; background:#fff; }
+  .kpi b{ display:block; font-size:14pt; color:var(--plugin); line-height:1.2; }
+  .kpi span{ font-size:8.6pt; color:var(--muted); }
+  .chip{ display:inline-block; font-size:8.5pt; font-weight:700; color:#fff; padding:0 6px; border-radius:4px; }
+  .check li{ list-style:none; margin-left:-16px; }
+  .check li::before{ content:"☐ "; color:var(--plugin); font-weight:700; }
+</style>
+</head>
+<body>
+
+<!-- ================================ 封面 ================================ -->
+<h1>使用者介面討論稿</h1>
+<div class="subtitle">多路徑骨架萃取與編輯外掛：極簡互動設計（Rhino 8）</div>
+<table class="meta">
+  <tr><td>文件版本</td><td>v0.3（討論稿；Bake 相關的三項已定案）</td></tr>
+  <tr><td>日期</td><td>2026-12-13</td></tr>
+  <tr><td>範圍</td><td>外掛層的使用者介面與互動：使用者看到什麼、怎麼操作。不涉及核心演算法</td></tr>
+  <tr><td>前提</td><td>Rhino 8、外掛層以 Python 3 實作；核心層 API 依《核心層 API 介面規格書》一次交付</td></tr>
+  <tr><td>版本紀錄</td><td>v0.1 面板版 → v0.2 極簡版（無面板、↑↓ 換骨架）→ v0.3 框選整件家具、點線條編輯、Bake 設定視窗</td></tr>
+  <tr><td>相關文件</td><td>《外掛層開發計劃書（Rhino 8）v0.2》、《核心層 API 介面規格書 v0.2》、《Rhino 7 與 Rhino 8 方案比較 v1.1》</td></tr>
+</table>
+
+<div class="box plug" style="margin-top:12px">
+  <h3>核心想法</h3>
+  <p style="font-size:11pt;margin:2px 0 6px"><b>沒有面板，使用者不用知道有哪些萃取方法。</b></p>
+  <p>框選一次整件家具 → 全部骨架出現 → 點 part 聚焦、按 <b>↑↓</b> 換骨架 → 點線條或控制點用 Gumball 修改 → <b>Bake</b>。</p>
+  <p style="margin-bottom:0">使用者面對的只有三樣東西：<b>part、骨架線、控制點</b>。萃取方法的名稱（M／OB／SL／CA）只存在系統內部。</p>
+</div>
+
+<table class="keep">
+  <tr><th style="width:22%">設計原則</th><th>意思</th></tr>
+  <tr><td>不用懂演算法</td><td>使用者看到的是「這個骨架好不好拉」，不是方法名稱</td></tr>
+  <tr><td>一次看到整件家具</td><td>所有 part 的骨架線一直顯示；編輯某個 part 時也看得到其他 part 的骨架，方便對齊</td></tr>
+  <tr><td>畫面就是介面</td><td>回饋都在視圖中（高亮、骨架、控制點），加上指令列一行提示</td></tr>
+  <tr><td>只在最後問一次</td><td>編輯過程沒有對話框；只有 Bake 時出現一次設定視窗</td></tr>
+  <tr><td>預設就對</td><td>第一個出現的骨架就是系統推薦的；大部分 part 不需要按 ↑↓</td></tr>
+</table>
+
+<h3>目錄</h3>
+<ol class="toc">
+  <li>使用流程</li>
+  <li>畫面示意</li>
+  <li>聚焦與 ↑↓ 切換骨架</li>
+  <li>點線條、點控制點修改骨架</li>
+  <li>Bake（參考 Grasshopper）</li>
+  <li>錯誤與回饋</li>
+  <li>偏好學習</li>
+  <li>設計演變：與面板版的差異</li>
+  <li>風險與要先驗證的事</li>
+  <li>情境演練</li>
+  <li>決策紀錄與待決問題</li>
+  <li>相關文件的同步狀態</li>
+</ol>
+
+<!-- ================================ 1 ================================ -->
+<h2 class="pb"><span class="no">1</span>使用流程</h2>
+<figure>
+<svg viewBox="0 0 680 160" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
+  <defs><marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94a3"/></marker></defs>
+  <g font-size="12" text-anchor="middle">
+    <rect x="2" y="30" width="116" height="80" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
+    <circle cx="60" cy="30" r="11" fill="#4c5fd5"/><text x="60" y="34.5" fill="#fff" font-size="11" font-weight="700">1</text>
+    <text x="60" y="63" font-weight="700">框選整件家具</text><text x="60" y="82" fill="#5f6b7a" font-size="10">執行指令</text><text x="60" y="97" fill="#5f6b7a" font-size="10">只做一次</text>
+
+    <rect x="142" y="30" width="116" height="80" rx="10" fill="#e9f6ef" stroke="#2b8a5e" stroke-width="1.6"/>
+    <circle cx="200" cy="30" r="11" fill="#2b8a5e"/><text x="200" y="34.5" fill="#fff" font-size="11" font-weight="700">2</text>
+    <text x="200" y="63" font-weight="700">全部骨架出現</text><text x="200" y="82" fill="#5f6b7a" font-size="10">mesh 半透明、變淡</text><text x="200" y="97" fill="#5f6b7a" font-size="10">算好一個顯示一個</text>
+
+    <rect x="282" y="30" width="116" height="80" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
+    <circle cx="340" cy="30" r="11" fill="#4c5fd5"/><text x="340" y="34.5" fill="#fff" font-size="11" font-weight="700">3</text>
+    <text x="340" y="63" font-weight="700">點 part 聚焦</text><text x="340" y="82" fill="#5f6b7a" font-size="10">↑↓ 換骨架</text><text x="340" y="97" fill="#5f6b7a" font-size="10">其他骨架仍顯示</text>
+
+    <rect x="422" y="30" width="116" height="80" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
+    <circle cx="480" cy="30" r="11" fill="#4c5fd5"/><text x="480" y="34.5" fill="#fff" font-size="11" font-weight="700">4</text>
+    <text x="480" y="63" font-weight="700">點線條／控制點</text><text x="480" y="82" fill="#5f6b7a" font-size="10">Gumball 拖曳</text><text x="480" y="97" fill="#5f6b7a" font-size="10">mesh 即時變形</text>
+
+    <rect x="562" y="30" width="116" height="80" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
+    <circle cx="620" cy="30" r="11" fill="#4c5fd5"/><text x="620" y="34.5" fill="#fff" font-size="11" font-weight="700">5</text>
+    <text x="620" y="63" font-weight="700">Bake</text><text x="620" y="82" fill="#5f6b7a" font-size="10">選圖層、群組</text><text x="620" y="97" fill="#5f6b7a" font-size="10">輸出新 mesh</text>
+  </g>
+  <g stroke="#8a94a3" stroke-width="1.6" marker-end="url(#fa)">
+    <line x1="119" y1="70" x2="140" y2="70"/><line x1="259" y1="70" x2="280" y2="70"/><line x1="399" y1="70" x2="420" y2="70"/><line x1="539" y1="70" x2="560" y2="70"/>
+  </g>
+  <path d="M480,112 C480,148 340,148 340,114" fill="none" stroke="#4c5fd5" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#fa)"/>
+  <text x="410" y="157" font-size="10" text-anchor="middle" fill="#4c5fd5">換別的 part，或繼續修改</text>
+</svg>
+<div style="display:flex;gap:14px;justify-content:center;font-size:8.8pt;color:#5f6b7a"><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#4c5fd5;margin-right:4px"></span>使用者操作</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#2b8a5e;margin-right:4px"></span>系統自動完成（核心層運算）</span></div>
+<figcaption><b>圖 1</b>　使用流程。第 1 步只做一次；第 3、4 步可以在不同 part 之間反覆進行；最後一次 Bake。</figcaption>
+</figure>
+
+<table class="keep">
+  <tr><th style="width:14%">步驟</th><th style="width:38%">使用者做的事</th><th>畫面</th></tr>
+  <tr><td>① 框選</td><td>框選整件家具，按工具列按鈕（或先按按鈕再框選）</td><td>非 mesh 物件自動略過，指令列提示略過幾個</td></tr>
+  <tr><td>② 全部出現</td><td>不用做任何事</td><td>骨架線一個一個出現（算好一個顯示一個），全部 mesh 半透明、變淡</td></tr>
+  <tr><td>③ 聚焦</td><td>點某個 part（點它的 mesh 或骨架線都可以）</td><td>這個 part 骨架線加深、控制點出現；其他 part 骨架線照常顯示</td></tr>
+  <tr><td>③ 換骨架</td><td>↑／↓</td><td>只換<b>聚焦中的 part</b>，其他 part 不受影響</td></tr>
+  <tr><td>④ 修改</td><td>點線條或控制點，拖 Gumball</td><td>mesh 即時變形；原形以淡灰線框顯示</td></tr>
+  <tr><td>⑤ Bake</td><td>Enter，或點指令列的 Bake</td><td>出現 Bake 設定視窗（第 5 節）</td></tr>
+</table>
+<p>指令列一直顯示一行提示，讓使用者不用記按鍵：</p>
+<div class="box" style="font-family:'Noto Sans Mono CJK TC',monospace;font-size:9.5pt;background:#f1f3f5">骨架編輯：點選部件、線條或控制點　↑↓ 換骨架　（<span style="color:#1971c2;text-decoration:underline">Bake</span>　<span style="color:#1971c2;text-decoration:underline">離開</span>）</div>
+<p class="meta">「Bake」「離開」是指令列上可以直接點的選項（Rhino 原生的指令選項樣式）。</p>
+
+<!-- ================================ 2 ================================ -->
+<h2 class="pb"><span class="no">2</span>畫面示意</h2>
+<figure>
+<svg viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
+  <rect x="4" y="4" width="672" height="334" rx="8" fill="#fbfbfc" stroke="#adb5bd"/>
+  <rect x="4" y="4" width="672" height="22" rx="8" fill="#e9ecef"/>
+  <text x="14" y="19" font-size="10" fill="#495057">Perspective</text>
+  <g stroke="#eceef1" stroke-width="1">
+    <line x1="120" y1="318" x2="560" y2="318"/><line x1="150" y1="330" x2="530" y2="300"/>
+  </g>
+  <!-- translucent meshes -->
+  <g fill="#ced4da" fill-opacity="0.35" stroke="#ced4da" stroke-width="1">
+    <path d="M250,50 L410,50 L420,160 L240,160 Z"/>
+    <path d="M220,166 L440,166 L468,210 L192,210 Z"/>
+    <rect x="203" y="210" width="16" height="92"/><rect x="442" y="210" width="16" height="92"/>
+    <rect x="256" y="208" width="13" height="70"/><rect x="392" y="208" width="13" height="70"/>
+  </g>
+  <!-- non-focused skeletons: seat box (thin) -->
+  <g stroke="#748ffc" stroke-width="1.3" fill="none">
+    <polygon points="222,168 438,168 465,208 195,208"/>
+    <line x1="211" y1="214" x2="211" y2="298"/>
+    <line x1="262" y1="212" x2="262" y2="274"/><line x1="398" y1="212" x2="398" y2="274"/>
+  </g>
+  <!-- hovered leg (right front) -->
+  <line x1="450" y1="214" x2="450" y2="298" stroke="#fab005" stroke-width="6" stroke-opacity="0.35"/>
+  <line x1="450" y1="214" x2="450" y2="298" stroke="#748ffc" stroke-width="1.3"/>
+  <!-- focused backrest: outline thick + control points -->
+  <polygon points="252,54 330,48 408,54 414,106 416,156 330,158 244,156 246,106" fill="none" stroke="#364fc7" stroke-width="2.6"/>
+  <g fill="#364fc7"><circle cx="252" cy="54" r="4.2"/><circle cx="330" cy="48" r="4.2"/><circle cx="408" cy="54" r="4.2"/><circle cx="414" cy="106" r="4.2"/><circle cx="416" cy="156" r="4.2"/><circle cx="330" cy="158" r="4.2"/><circle cx="244" cy="156" r="4.2"/><circle cx="246" cy="106" r="4.2"/></g>
+  <!-- selected segment -->
+  <line x1="330" y1="48" x2="408" y2="54" stroke="#fab005" stroke-width="5" stroke-opacity="0.75"/>
+  <circle cx="330" cy="48" r="7" fill="none" stroke="#fab005" stroke-width="2.2"/><circle cx="408" cy="54" r="7" fill="none" stroke="#fab005" stroke-width="2.2"/>
+  <!-- gumball at midpoint 369,51 -->
+  <g stroke-width="2.6" stroke-linecap="round">
+    <line x1="369" y1="51" x2="415" y2="51" stroke="#e03131"/>
+    <line x1="369" y1="51" x2="369" y2="16" stroke="#2f9e44" transform="translate(0,4)"/>
+    <line x1="369" y1="51" x2="390" y2="70" stroke="#1c7ed6"/>
+  </g>
+  <path d="M417,51 l-9,-4.5 l0,9 z" fill="#e03131"/><path d="M369,18 l-4.5,9 l9,0 z" fill="#2f9e44"/>
+  <!-- position indicator -->
+  <g transform="translate(436,96)">
+    <rect x="0" y="0" width="42" height="18" rx="9" fill="#fff" stroke="#c5ccf5"/>
+    <circle cx="11" cy="9" r="3.6" fill="#364fc7"/><circle cx="21" cy="9" r="3.6" fill="none" stroke="#364fc7"/><circle cx="31" cy="9" r="3.6" fill="none" stroke="#364fc7"/>
+  </g>
+  <!-- callouts left -->
+  <g font-size="9.8" fill="#495057">
+    <text x="16" y="62">聚焦中的 part（椅背）</text>
+    <text x="16" y="76" fill="#868e96">骨架加粗、顯示控制點</text>
+    <line x1="132" y1="68" x2="240" y2="90" stroke="#adb5bd"/>
+    <text x="16" y="182">其他 part 的骨架線</text>
+    <text x="16" y="196" fill="#868e96">照常顯示、不顯示控制點</text>
+    <line x1="126" y1="188" x2="200" y2="196" stroke="#adb5bd"/>
+    <text x="16" y="256">所有 mesh 半透明、變淡</text>
+    <line x1="130" y1="252" x2="202" y2="252" stroke="#adb5bd"/>
+  </g>
+  <!-- callouts right -->
+  <g font-size="9.8" fill="#495057">
+    <text x="488" y="34">點選的線段：兩端控制點</text>
+    <text x="488" y="48" fill="#868e96">一起動，Gumball 在中點</text>
+    <line x1="486" y1="40" x2="420" y2="48" stroke="#adb5bd"/>
+    <text x="488" y="102">第 1 種骨架，共 3 種</text>
+    <text x="488" y="116" fill="#868e96">按 ↑↓ 切換</text>
+    <line x1="486" y1="105" x2="480" y2="105" stroke="#adb5bd"/>
+    <text x="488" y="246">滑鼠移到的 part：高亮</text>
+    <text x="488" y="260" fill="#868e96">點一下即聚焦</text>
+    <line x1="486" y1="250" x2="456" y2="250" stroke="#adb5bd"/>
+  </g>
+  <!-- command line -->
+  <rect x="4" y="344" width="672" height="32" rx="6" fill="#f1f3f5" stroke="#adb5bd"/>
+  <text x="16" y="365" font-size="10.5" fill="#1f2933">指令：骨架編輯：點選部件、線條或控制點　↑↓ 換骨架　（<tspan fill="#1971c2" text-decoration="underline">Bake</tspan>　<tspan fill="#1971c2" text-decoration="underline">離開</tspan>）</text>
+</svg>
+<figcaption><b>圖 2</b>　編輯中的畫面。所有 part 的骨架線同時顯示；聚焦中的 part 加粗並顯示控制點；點選線段後出現 Gumball。實際外觀以開發結果為準。</figcaption>
+</figure>
+
+<table class="keep">
+  <tr><th style="width:26%">元素</th><th>顯示方式</th></tr>
+  <tr><td>所有 part 的 mesh</td><td>半透明、變淡（編輯期間）</td></tr>
+  <tr><td>未聚焦 part 的骨架線</td><td>一直顯示，細線；<b>滑鼠移上去會高亮</b>，表示可以點</td></tr>
+  <tr><td>聚焦中的 part</td><td>骨架線加粗加深、顯示控制點、旁邊顯示 ●○○ 位置指示（第幾種骨架、共幾種）</td></tr>
+  <tr><td>選定的線條／控制點</td><td>黃色外框＋Gumball</td></tr>
+  <tr><td>拖曳中</td><td>該 part 的 mesh 即時變形，原形以淡灰線框顯示</td></tr>
+  <tr><td>計算中</td><td>骨架位置顯示虛線轉動</td></tr>
+  <tr><td>錯誤／警告</td><td>part 外框紅色／橘色，指令列一行說明</td></tr>
+</table>
+<div class="box info"><b>實作提醒：</b>「mesh 變半透明」不要真的改物件的材質或顯示屬性（會留下 Undo 紀錄，也可能忘記改回來）。做法是編輯期間暫時隱藏原物件，由外掛自己在畫面上畫半透明 mesh；離開或 Bake 後恢復原物件顯示。</div>
+
+<!-- ================================ 3 ================================ -->
+<h2 class="pb"><span class="no">3</span>聚焦與 ↑↓ 切換骨架</h2>
+<h3>3.1 聚焦（focus）</h3>
+<ul>
+  <li>點 part 的 <b>mesh</b> 或它的<b>骨架線</b>，都會聚焦到這個 part。</li>
+  <li>同一時間只有<b>一個</b>聚焦中的 part。</li>
+  <li>點空白處：取消選取線條／控制點，但聚焦不變（避免誤點後要重找）。</li>
+</ul>
+
+<h3>3.2 ↑↓ 切換</h3>
+<ul>
+  <li>只作用在<b>聚焦中的 part</b>。</li>
+  <li>順序＝核心層 <code>rank_methods</code> 的建議順序，再經過偏好學習調整。<b>第一個就是預設</b>。</li>
+  <li>↓ 往後換，↑ 往回換；到最後一個再按 ↓ 回到第一個（循環）。</li>
+  <li>萃取失敗的方法<b>自動跳過</b>，使用者看不到失敗的選項。</li>
+</ul>
+
+<h3>3.3 「試看看」與「確定」的分界</h3>
+<p>核心層規格規定：<b>切換方法時，以目前變形後的 mesh 重新萃取</b>。為了避免來回按 ↑↓ 累積誤差，分成兩種情況：</p>
+<figure>
+<svg viewBox="0 0 680 236" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif"><defs><marker id="cy" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5f6b7a"/></marker><marker id="cg" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b8a5e"/></marker></defs><rect x="4" y="4" width="332" height="228" rx="10" fill="#f8f9ff" stroke="#c5ccf5"/><text x="18" y="26" font-size="12" font-weight="700" fill="#4c5fd5">還沒拖過：只換顯示，形狀不變</text><rect x="26" y="60" width="74" height="62" rx="3" fill="#dee2e6" fill-opacity=".6" stroke="#adb5bd"/><polygon points="32.0,66.0 94.0,66.0 94.0,116.0 32.0,116.0" fill="none" stroke="#364fc7" stroke-width="2"/><circle cx="32.0" cy="66.0" r="3.2" fill="#364fc7"/><circle cx="94.0" cy="66.0" r="3.2" fill="#364fc7"/><circle cx="94.0" cy="116.0" r="3.2" fill="#364fc7"/><circle cx="32.0" cy="116.0" r="3.2" fill="#364fc7"/><rect x="128" y="60" width="74" height="62" rx="3" fill="#dee2e6" fill-opacity=".6" stroke="#adb5bd"/><polygon points="135.0,67.0 165.0,65.0 195.0,67.0 196.0,91.0 195.0,115.0 165.0,116.0 135.0,115.0 134.0,91.0" fill="none" stroke="#364fc7" stroke-width="2"/><circle cx="135.0" cy="67.0" r="2.8" fill="#364fc7"/><circle cx="165.0" cy="65.0" r="2.8" fill="#364fc7"/><circle cx="195.0" cy="67.0" r="2.8" fill="#364fc7"/><circle cx="196.0" cy="91.0" r="2.8" fill="#364fc7"/><circle cx="195.0" cy="115.0" r="2.8" fill="#364fc7"/><circle cx="165.0" cy="116.0" r="2.8" fill="#364fc7"/><circle cx="135.0" cy="115.0" r="2.8" fill="#364fc7"/><circle cx="134.0" cy="91.0" r="2.8" fill="#364fc7"/><rect x="230" y="60" width="74" height="62" rx="3" fill="#dee2e6" fill-opacity=".6" stroke="#adb5bd"/><line x1="267.0" y1="66.0" x2="267.0" y2="116" stroke="#364fc7" stroke-width="2"/><circle cx="267.0" cy="66.0" r="3.2" fill="#364fc7"/><circle cx="267.0" cy="82.7" r="3.2" fill="#364fc7"/><circle cx="267.0" cy="99.3" r="3.2" fill="#364fc7"/><circle cx="267.0" cy="116.0" r="3.2" fill="#364fc7"/><text x="63" y="140" font-size="9.5" text-anchor="middle" fill="#495057">第 1 種（預設）</text><text x="165" y="140" font-size="9.5" text-anchor="middle" fill="#495057">第 2 種</text><text x="267" y="140" font-size="9.5" text-anchor="middle" fill="#495057">第 3 種</text><g stroke="#5f6b7a" stroke-width="1.4" fill="none" marker-end="url(#cy)"><line x1="104" y1="91" x2="124" y2="91"/><line x1="206" y1="91" x2="226" y2="91"/><path d="M267,148 C267,180 63,180 63,150"/></g><g font-size="11" font-weight="700" fill="#4c5fd5" text-anchor="middle"><text x="116.0" y="85">↓</text><text x="218.0" y="85">↓</text></g><text x="170" y="188" font-size="9.5" text-anchor="middle" fill="#5f6b7a">再按 ↓ 回到第 1 種（循環）；↑ 往回換</text><text x="170" y="216" font-size="9.5" text-anchor="middle" fill="#5f6b7a">全部從同一個形狀萃取、已預先算好：按幾次都不改變形狀</text><rect x="344" y="4" width="332" height="228" rx="10" fill="#f4fbf7" stroke="#b5dfc8"/><text x="358" y="26" font-size="12" font-weight="700" fill="#2b8a5e">拖過之後：以改完的形狀重新萃取</text><path d="M362,122 L362,68 Q399.0,38 436,68 L436,122 Z" fill="#dee2e6" fill-opacity=".6" stroke="#adb5bd"/><polygon points="368.0,52.0 430.0,52.0 430.0,116.0 368.0,116.0" fill="none" stroke="#364fc7" stroke-width="2"/><circle cx="368.0" cy="52.0" r="3.2" fill="#364fc7"/><circle cx="430.0" cy="52.0" r="3.2" fill="#364fc7"/><circle cx="430.0" cy="116.0" r="3.2" fill="#364fc7"/><circle cx="368.0" cy="116.0" r="3.2" fill="#364fc7"/><text x="399" y="140" font-size="9.5" text-anchor="middle" fill="#495057">已拖過的形狀</text><line x1="442" y1="91" x2="490" y2="91" stroke="#2b8a5e" stroke-width="1.6" marker-end="url(#cg)"/><text x="466" y="84" font-size="11" font-weight="700" fill="#2b8a5e" text-anchor="middle">↓</text><text x="466" y="110" font-size="8.8" fill="#2b8a5e" text-anchor="middle">重新萃取</text><rect x="516" y="46" width="100" height="92" rx="7" fill="#fff" stroke="#b5dfc8"/><rect x="509" y="53" width="100" height="92" rx="7" fill="#fff" stroke="#b5dfc8"/><rect x="502" y="60" width="100" height="92" rx="7" fill="#fff" stroke="#2b8a5e" stroke-width="1.4"/><path d="M515,140 L515,86 Q552.0,56 589,86 L589,140 Z" fill="#dee2e6" fill-opacity=".6" stroke="#adb5bd"/><polygon points="522.0,87.0 552.0,63.0 582.0,87.0 583.0,109.0 582.0,133.0 552.0,134.0 522.0,133.0 521.0,109.0" fill="none" stroke="#364fc7" stroke-width="2"/><circle cx="522.0" cy="87.0" r="2.8" fill="#364fc7"/><circle cx="552.0" cy="63.0" r="2.8" fill="#364fc7"/><circle cx="582.0" cy="87.0" r="2.8" fill="#364fc7"/><circle cx="583.0" cy="109.0" r="2.8" fill="#364fc7"/><circle cx="582.0" cy="133.0" r="2.8" fill="#364fc7"/><circle cx="552.0" cy="134.0" r="2.8" fill="#364fc7"/><circle cx="522.0" cy="133.0" r="2.8" fill="#364fc7"/><circle cx="521.0" cy="109.0" r="2.8" fill="#364fc7"/><text x="559" y="172" font-size="9.5" text-anchor="middle" fill="#495057">新的一組候選骨架</text><text x="559" y="186" font-size="9.5" text-anchor="middle" fill="#495057">從推薦的第一個開始</text><text x="510" y="216" font-size="9.5" text-anchor="middle" fill="#5f6b7a">新骨架貼合的是改完的形狀；之後同樣只在這組候選中切換</text></svg>
+<figcaption><b>圖 3</b>　↑↓ 的兩種行為。左：還沒拖過時，只在同一形狀的候選骨架之間切換。右：拖過之後按 ↓，以改完的形狀重新產生一組候選骨架。</figcaption>
+</figure>
+<p>使用者的感受：「<b>換骨架不會改變形狀；改完形狀再換骨架，新骨架貼合的是改完的形狀。</b>」不需要知道背後的規則。</p>
+
+<h3>3.4 讓 ↑↓ 感覺是「立刻」</h3>
+<table class="keep">
+  <tr><th style="width:28%">時機</th><th>系統在背景做的事</th></tr>
+  <tr><td>框選後（步驟 ①②）</td><td>每個 part 算推薦順序和第 1 種骨架</td></tr>
+  <tr><td>part 被聚焦時</td><td>背景把其他較快的骨架也算好（每種 &lt; 200 ms），並預先做好目前骨架的綁定</td></tr>
+  <tr><td>按 ↓ 到還沒算好的骨架</td><td>該 part 顯示「計算中」，算好自動顯示；可以繼續按 ↓ 跳過</td></tr>
+  <tr><td>較慢的骨架</td><td>先用預覽品質顯示，背景再算完整品質後替換</td></tr>
+</table>
+
+<!-- ================================ 4 ================================ -->
+<h2 class="pb"><span class="no">4</span>點線條、點控制點修改骨架</h2>
+<h3>4.1 點什麼會選到什麼</h3>
+<figure>
+<svg viewBox="0 0 680 196" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif"><rect x="4" y="4" width="162" height="188" rx="9" fill="#fbfbfc" stroke="#dee2e6"/><line x1="38" y1="58" x2="112" y2="58" stroke="#364fc7" stroke-width="1.8"/><line x1="60" y1="40" x2="134" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="38" y1="58" x2="60" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="112" y1="58" x2="112" y2="124" stroke="#364fc7" stroke-width="1.8"/><line x1="134" y1="40" x2="134" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="112" y1="58" x2="134" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="112" y1="124" x2="38" y2="124" stroke="#364fc7" stroke-width="1.8"/><line x1="134" y1="106" x2="60" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="112" y1="124" x2="134" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="38" y1="124" x2="38" y2="58" stroke="#364fc7" stroke-width="1.8"/><line x1="60" y1="106" x2="60" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="38" y1="124" x2="60" y2="106" stroke="#364fc7" stroke-width="1.8"/><circle cx="38.0" cy="58.0" r="3.4" fill="#364fc7"/><circle cx="112.0" cy="58.0" r="3.4" fill="#364fc7"/><circle cx="112.0" cy="124.0" r="3.4" fill="#364fc7"/><circle cx="38.0" cy="124.0" r="3.4" fill="#364fc7"/><circle cx="60.0" cy="40.0" r="3.4" fill="#364fc7"/><circle cx="134.0" cy="40.0" r="3.4" fill="#364fc7"/><circle cx="134.0" cy="106.0" r="3.4" fill="#364fc7"/><circle cx="60.0" cy="106.0" r="3.4" fill="#364fc7"/><circle cx="112" cy="58" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><g stroke-width="2.2" stroke-linecap="round"><line x1="112" y1="58" x2="134" y2="58" stroke="#e03131"/><line x1="112" y1="58" x2="112" y2="36" stroke="#2f9e44"/><line x1="112" y1="58" x2="100" y2="70" stroke="#1c7ed6"/></g><path d="M137,58 l-7,-3.5 l0,7 z" fill="#e03131"/><path d="M112,33 l-3.5,7 l7,0 z" fill="#2f9e44"/><text x="85" y="160" font-size="11.5" font-weight="700" text-anchor="middle">點控制點</text><text x="85" y="177" font-size="9.5" text-anchor="middle" fill="#5f6b7a">選到這一個點</text><rect x="174" y="4" width="162" height="188" rx="9" fill="#fbfbfc" stroke="#dee2e6"/><line x1="208" y1="58" x2="282" y2="58" stroke="#364fc7" stroke-width="1.8"/><line x1="230" y1="40" x2="304" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="208" y1="58" x2="230" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="282" y1="58" x2="282" y2="124" stroke="#364fc7" stroke-width="1.8"/><line x1="304" y1="40" x2="304" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="282" y1="58" x2="304" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="282" y1="124" x2="208" y2="124" stroke="#364fc7" stroke-width="1.8"/><line x1="304" y1="106" x2="230" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="282" y1="124" x2="304" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="208" y1="124" x2="208" y2="58" stroke="#364fc7" stroke-width="1.8"/><line x1="230" y1="106" x2="230" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="208" y1="124" x2="230" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="208" y1="58" x2="282" y2="58" stroke="#fab005" stroke-width="5" stroke-opacity=".8"/><circle cx="208.0" cy="58.0" r="3.4" fill="#364fc7"/><circle cx="282.0" cy="58.0" r="3.4" fill="#364fc7"/><circle cx="282.0" cy="124.0" r="3.4" fill="#364fc7"/><circle cx="208.0" cy="124.0" r="3.4" fill="#364fc7"/><circle cx="230.0" cy="40.0" r="3.4" fill="#364fc7"/><circle cx="304.0" cy="40.0" r="3.4" fill="#364fc7"/><circle cx="304.0" cy="106.0" r="3.4" fill="#364fc7"/><circle cx="230.0" cy="106.0" r="3.4" fill="#364fc7"/><circle cx="208" cy="58" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><circle cx="282" cy="58" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><g stroke-width="2.2" stroke-linecap="round"><line x1="245.0" y1="58" x2="267.0" y2="58" stroke="#e03131"/><line x1="245.0" y1="58" x2="245.0" y2="36" stroke="#2f9e44"/><line x1="245.0" y1="58" x2="233.0" y2="70" stroke="#1c7ed6"/></g><path d="M270.0,58 l-7,-3.5 l0,7 z" fill="#e03131"/><path d="M245.0,33 l-3.5,7 l7,0 z" fill="#2f9e44"/><text x="255" y="160" font-size="11.5" font-weight="700" text-anchor="middle">點一段骨架線</text><text x="255" y="177" font-size="9.5" text-anchor="middle" fill="#5f6b7a">選到線段兩端的點</text><rect x="344" y="4" width="162" height="188" rx="9" fill="#fbfbfc" stroke="#dee2e6"/><polygon points="378,58 452,58 452,124 378,124" fill="#fab005" fill-opacity=".28"/><line x1="378" y1="58" x2="452" y2="58" stroke="#364fc7" stroke-width="1.8"/><line x1="400" y1="40" x2="474" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="378" y1="58" x2="400" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="452" y1="58" x2="452" y2="124" stroke="#364fc7" stroke-width="1.8"/><line x1="474" y1="40" x2="474" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="452" y1="58" x2="474" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="452" y1="124" x2="378" y2="124" stroke="#364fc7" stroke-width="1.8"/><line x1="474" y1="106" x2="400" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="452" y1="124" x2="474" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="378" y1="124" x2="378" y2="58" stroke="#364fc7" stroke-width="1.8"/><line x1="400" y1="106" x2="400" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="378" y1="124" x2="400" y2="106" stroke="#364fc7" stroke-width="1.8"/><circle cx="378.0" cy="58.0" r="3.4" fill="#364fc7"/><circle cx="452.0" cy="58.0" r="3.4" fill="#364fc7"/><circle cx="452.0" cy="124.0" r="3.4" fill="#364fc7"/><circle cx="378.0" cy="124.0" r="3.4" fill="#364fc7"/><circle cx="400.0" cy="40.0" r="3.4" fill="#364fc7"/><circle cx="474.0" cy="40.0" r="3.4" fill="#364fc7"/><circle cx="474.0" cy="106.0" r="3.4" fill="#364fc7"/><circle cx="400.0" cy="106.0" r="3.4" fill="#364fc7"/><circle cx="378" cy="58" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><circle cx="452" cy="58" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><circle cx="452" cy="124" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><circle cx="378" cy="124" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><g stroke-width="2.2" stroke-linecap="round"><line x1="415" y1="91" x2="437" y2="91" stroke="#e03131"/><line x1="415" y1="91" x2="415" y2="69" stroke="#2f9e44"/><line x1="415" y1="91" x2="403" y2="103" stroke="#1c7ed6"/></g><path d="M440,91 l-7,-3.5 l0,7 z" fill="#e03131"/><path d="M415,66 l-3.5,7 l7,0 z" fill="#2f9e44"/><text x="425" y="160" font-size="11.5" font-weight="700" text-anchor="middle">點盒子的面</text><text x="425" y="177" font-size="9.5" text-anchor="middle" fill="#5f6b7a">選到這一面的 4 個角</text><rect x="514" y="4" width="162" height="188" rx="9" fill="#fbfbfc" stroke="#dee2e6"/><line x1="548" y1="58" x2="622" y2="58" stroke="#364fc7" stroke-width="1.8"/><line x1="570" y1="40" x2="644" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="548" y1="58" x2="570" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="622" y1="58" x2="622" y2="124" stroke="#364fc7" stroke-width="1.8"/><line x1="644" y1="40" x2="644" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="622" y1="58" x2="644" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="622" y1="124" x2="548" y2="124" stroke="#364fc7" stroke-width="1.8"/><line x1="644" y1="106" x2="570" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="622" y1="124" x2="644" y2="106" stroke="#364fc7" stroke-width="1.8"/><line x1="548" y1="124" x2="548" y2="58" stroke="#364fc7" stroke-width="1.8"/><line x1="570" y1="106" x2="570" y2="40" stroke="#364fc7" stroke-width="1.8"/><line x1="548" y1="124" x2="570" y2="106" stroke="#364fc7" stroke-width="1.8"/><circle cx="548.0" cy="58.0" r="3.4" fill="#364fc7"/><circle cx="622.0" cy="58.0" r="3.4" fill="#364fc7"/><circle cx="622.0" cy="124.0" r="3.4" fill="#364fc7"/><circle cx="548.0" cy="124.0" r="3.4" fill="#364fc7"/><circle cx="570.0" cy="40.0" r="3.4" fill="#364fc7"/><circle cx="644.0" cy="40.0" r="3.4" fill="#364fc7"/><circle cx="644.0" cy="106.0" r="3.4" fill="#364fc7"/><circle cx="570.0" cy="106.0" r="3.4" fill="#364fc7"/><circle cx="548" cy="58" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><circle cx="622" cy="58" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><circle cx="622" cy="124" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><circle cx="548" cy="124" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><circle cx="570" cy="40" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><circle cx="644" cy="40" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><circle cx="644" cy="106" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><circle cx="570" cy="106" r="6.5" fill="none" stroke="#fab005" stroke-width="2"/><g stroke-width="2.2" stroke-linecap="round"><line x1="596" y1="82" x2="618" y2="82" stroke="#e03131"/><line x1="596" y1="82" x2="596" y2="60" stroke="#2f9e44"/><line x1="596" y1="82" x2="584" y2="94" stroke="#1c7ed6"/></g><path d="M621,82 l-7,-3.5 l0,7 z" fill="#e03131"/><path d="M596,57 l-3.5,7 l7,0 z" fill="#2f9e44"/><text x="595" y="160" font-size="11.5" font-weight="700" text-anchor="middle">雙擊骨架線</text><text x="595" y="177" font-size="9.5" text-anchor="middle" fill="#5f6b7a">選到整副骨架</text></svg>
+<figcaption><b>圖 4</b>　四種點選方式（以盒子骨架為例）。黃圈為選到的控制點，Gumball 出現在選取範圍的中心。</figcaption>
+</figure>
+<table class="keep">
+  <tr><th style="width:26%">點擊對象</th><th style="width:44%">選到</th><th>Gumball 位置</th></tr>
+  <tr><td>控制點</td><td>這一個點</td><td>點上</td></tr>
+  <tr><td>骨架線條（一段）</td><td>這段線兩端的控制點，整段一起動</td><td>線段中點</td></tr>
+  <tr><td>盒子骨架的面（點面的內部）</td><td>這一面的 4 個角</td><td>面中心</td></tr>
+  <tr><td>雙擊骨架線</td><td>這個 part 整副骨架的所有控制點</td><td>骨架中心</td></tr>
+</table>
+<ul>
+  <li><b>Shift</b> 加選、<b>Ctrl</b> 減選、<b>框選</b>多個點。</li>
+  <li><b>可以跨 part</b>：例如點完一根椅腳的底面，Shift 再點另外三根的底面，一起往下拉。點其他 part 的線條時，聚焦也會跟著換到那個 part。</li>
+  <li>骨架種類不同，線條的意義也不同，但使用者不需要知道：「點哪段線就動哪段」。</li>
+  <li>若某種骨架的線條由「非控制點」組成（例如中心線上有很多顯示用的點），點線條時選取的是<b>這段線兩側最近的控制點</b>。</li>
+</ul>
+
+<h3>4.2 拖曳</h3>
+<ul>
+  <li><b>即時預覽</b>：用核心層給的預覽權重，每格只做矩陣乘法；放開後在背景跑正式變形，算完替換。</li>
+  <li><b>精準操作</b>：Gumball 本身就能鎖軸、輸入數值；控制點可以吸附到其他 part 的骨架點（Rhino 物件鎖點），方便對齊接合處。</li>
+  <li><b>Undo</b>：每次放開滑鼠＝一步 Rhino Undo（Ctrl+Z）。</li>
+  <li><b>Esc</b>：拖曳中按＝取消這次拖曳；沒在拖曳時按＝離開（不 Bake）。</li>
+</ul>
+
+<!-- ================================ 5 ================================ -->
+<h2 class="pb"><span class="no">5</span>Bake（參考 Grasshopper 的 Bake 邏輯）</h2>
+<h3>5.1 怎麼觸發</h3>
+<table class="keep">
+  <tr><th style="width:28%">方式</th><th>說明</th></tr>
+  <tr><td>指令列點 Bake</td><td>主要方式</td></tr>
+  <tr><td><b>Enter</b></td><td>等同點 Bake，開啟設定視窗</td></tr>
+  <tr><td><b>Shift+Enter</b></td><td>用上次的 Bake 設定直接輸出，不開視窗（已定案）</td></tr>
+</table>
+
+<h3>5.2 Bake 設定視窗</h3>
+<p>參考 Grasshopper 的 Bake 屬性對話框，由使用者自己挑圖層、決定要不要群組。這是整個流程中<b>唯一的對話框</b>。欄位已定案。</p>
+<figure>
+<svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
+  <rect x="60" y="4" width="560" height="322" rx="8" fill="#fff" stroke="#868e96"/>
+  <rect x="60" y="4" width="560" height="26" rx="8" fill="#e9ecef"/>
+  <text x="74" y="22" font-size="11.5" font-weight="700">Bake 設定</text>
+  <text x="606" y="22" font-size="12" fill="#868e96" text-anchor="end">✕</text>
+  <g font-size="10.2" fill="#1f2933">
+    <!-- left column -->
+    <text x="78" y="54" font-weight="700" fill="#4c5fd5">輸出內容</text>
+    <rect x="80" y="62" width="10" height="10" rx="2" fill="#4c5fd5"/><path d="M82,67 l2.5,2.5 l4,-5" stroke="#fff" stroke-width="1.5" fill="none"/><text x="96" y="71">變形後的 mesh</text>
+    <rect x="80" y="80" width="10" height="10" rx="2" fill="#fff" stroke="#868e96"/><text x="96" y="89">骨架線（轉成 Rhino 曲線）</text>
+
+    <text x="78" y="116" font-weight="700" fill="#4c5fd5">輸出範圍</text>
+    <circle cx="85" cy="129" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="85" cy="129" r="2.6" fill="#4c5fd5"/><text x="96" y="133">有修改過的 parts</text>
+    <circle cx="205" cy="129" r="5" fill="#fff" stroke="#868e96"/><text x="216" y="133">全部 parts</text>
+
+    <text x="78" y="160" font-weight="700" fill="#4c5fd5">圖層</text>
+    <circle cx="85" cy="173" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="85" cy="173" r="2.6" fill="#4c5fd5"/><text x="96" y="177">指定圖層</text>
+    <rect x="150" y="164" width="130" height="18" rx="3" fill="#fff" stroke="#adb5bd"/><text x="156" y="177">Chair::Edited</text><text x="274" y="177" text-anchor="end" fill="#868e96">▾</text>
+    <rect x="286" y="164" width="40" height="18" rx="3" fill="#f1f3f5" stroke="#adb5bd"/><text x="306" y="177" text-anchor="middle">新增…</text>
+    <circle cx="85" cy="195" r="5" fill="#fff" stroke="#868e96"/><text x="96" y="199">沿用各 part 原本的圖層</text>
+    <circle cx="85" cy="217" r="5" fill="#fff" stroke="#868e96"/><text x="96" y="221">原圖層下建立子圖層</text>
+    <rect x="200" y="208" width="70" height="18" rx="3" fill="#fff" stroke="#adb5bd"/><text x="206" y="221">edited</text>
+
+    <text x="78" y="250" font-weight="700" fill="#4c5fd5">原始 mesh</text>
+    <circle cx="85" cy="263" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="85" cy="263" r="2.6" fill="#4c5fd5"/><text x="96" y="267">保留並隱藏</text>
+    <circle cx="185" cy="263" r="5" fill="#fff" stroke="#868e96"/><text x="196" y="267">保留顯示</text>
+
+    <!-- divider -->
+    <line x1="340" y1="42" x2="340" y2="280" stroke="#e9ecef"/>
+
+    <!-- right column -->
+    <text x="356" y="54" font-weight="700" fill="#4c5fd5">群組</text>
+    <circle cx="363" cy="67" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="363" cy="67" r="2.6" fill="#4c5fd5"/><text x="374" y="71">全部組成一個群組</text>
+    <rect x="474" y="58" width="128" height="18" rx="3" fill="#fff" stroke="#adb5bd"/><text x="480" y="71">Chair_edited</text>
+    <circle cx="363" cy="89" r="5" fill="#fff" stroke="#868e96"/><text x="374" y="93">沿用原本的群組關係</text>
+    <circle cx="363" cy="111" r="5" fill="#fff" stroke="#868e96"/><text x="374" y="115">不群組</text>
+
+    <text x="356" y="142" font-weight="700" fill="#4c5fd5">物件屬性</text>
+    <text x="358" y="160">名稱：原名稱 ＋</text>
+    <rect x="446" y="150" width="70" height="18" rx="3" fill="#fff" stroke="#adb5bd"/><text x="452" y="163">_edited</text>
+    <text x="358" y="185">顏色／材質：</text>
+    <circle cx="431" cy="181" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="431" cy="181" r="2.6" fill="#4c5fd5"/><text x="442" y="185">沿用原物件</text>
+    <circle cx="515" cy="181" r="5" fill="#fff" stroke="#868e96"/><text x="526" y="185">依圖層</text>
+
+    <text x="356" y="214" font-weight="700" fill="#4c5fd5">再次 Bake 同一件家具時</text>
+    <circle cx="363" cy="227" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="363" cy="227" r="2.6" fill="#4c5fd5"/><text x="374" y="231">取代上次的輸出</text>
+    <circle cx="473" cy="227" r="5" fill="#fff" stroke="#868e96"/><text x="484" y="231">另存一份</text>
+
+    <text x="356" y="258" font-weight="700" fill="#4c5fd5">Bake 之後</text>
+    <circle cx="363" cy="271" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="363" cy="271" r="2.6" fill="#4c5fd5"/><text x="374" y="275">結束編輯</text>
+    <circle cx="453" cy="271" r="5" fill="#fff" stroke="#868e96"/><text x="464" y="275">繼續編輯</text>
+
+    <!-- footer -->
+    <line x1="60" y1="288" x2="620" y2="288" stroke="#e9ecef"/>
+    <rect x="80" y="301" width="10" height="10" rx="2" fill="#4c5fd5"/><path d="M82,306 l2.5,2.5 l4,-5" stroke="#fff" stroke-width="1.5" fill="none"/><text x="96" y="310">記住這次設定</text>
+    <rect x="456" y="297" width="70" height="22" rx="4" fill="#fff" stroke="#adb5bd"/><text x="491" y="312" text-anchor="middle">取消</text>
+    <rect x="534" y="297" width="70" height="22" rx="4" fill="#4c5fd5"/><text x="569" y="312" text-anchor="middle" fill="#fff" font-weight="700">Bake</text>
+  </g>
+</svg>
+<figcaption><b>圖 5</b>　Bake 設定視窗。預設值：只輸出改過的 parts、指定圖層、全部組成一個群組、原始 mesh 保留並隱藏、再次 Bake 時取代上次的輸出。</figcaption>
+</figure>
+
+<h3>5.3 設計重點</h3>
+<table class="keep">
+  <tr><th style="width:22%">項目</th><th>規則</th></tr>
+  <tr><td>圖層清單</td><td>列出文件中現有的圖層（含子圖層樹狀），可以直接新增圖層</td></tr>
+  <tr><td>群組</td><td>預設「全部組成一個群組」，整件家具 Bake 出來一次就能選取、搬移</td></tr>
+  <tr><td>原始 mesh</td><td>只提供「保留」，<b>不提供刪除</b>，避免無法回頭（真的要刪，使用者自己在 Rhino 刪）</td></tr>
+  <tr><td>骨架線</td><td>選擇輸出時，放在 mesh 圖層的子圖層 <code>…::skeleton</code>，加入同一群組</td></tr>
+  <tr><td>記住設定</td><td>存在文件裡，下次 Bake 預設帶出；Shift+Enter 直接套用</td></tr>
+  <tr><td>Undo</td><td>整次 Bake 是一個 Undo 步驟，Ctrl+Z 一次就全部收回</td></tr>
+  <tr><td>再次 Bake</td><td>同一件家具再 Bake 一次時，預設<b>取代</b>上次的輸出，可選另存一份（已定案）</td></tr>
+</table>
+
+<h3>5.4 離開但不 Bake</h3>
+<ul>
+  <li>指令列點「離開」（或在沒有拖曳時按 Esc）：結束編輯，原物件恢復顯示，<b>編輯狀態保存在檔案裡</b>。</li>
+  <li>之後再執行指令、框選同一件家具，可以接著上次的骨架和修改繼續。</li>
+</ul>
+
+<!-- ================================ 6 ================================ -->
+<h2><span class="no">6</span>錯誤與回饋（編輯過程不用對話框）</h2>
+<table class="keep">
+  <tr><th style="width:30%">情況</th><th>使用者看到</th></tr>
+  <tr><td>某種骨架失敗</td><td>看不到，直接從 ↑↓ 循環中跳過</td></tr>
+  <tr><td>part 所有骨架都失敗</td><td>part 外框紅色；指令列：「坐墊無法產生骨架：mesh 有破洞，可先用 FillMeshHoles 修補」；Bake 時這個 part 照原樣處理</td></tr>
+  <tr><td>part 太大、會很慢</td><td>指令列：「椅背頂點太多，建議先 ReduceMesh」；仍可以等它算完</td></tr>
+  <tr><td>正式結果和預覽差很多</td><td>part 外框閃一下，表示「已更新為正式結果」</td></tr>
+  <tr><td>核心層回報警告（例如自我交叉）</td><td>part 外框橘色，指令列一行說明</td></tr>
+  <tr><td>分類模型載入失敗</td><td>指令列提示一次；順序退回固定順序，↑↓ 仍可使用</td></tr>
+</table>
+
+<!-- ================================ 7 ================================ -->
+<h2><span class="no">7</span>偏好學習（完全在背景）</h2>
+<table class="keep">
+  <tr><th style="width:18%">項目</th><th>說明</th></tr>
+  <tr><td>訊號</td><td>使用者<b>真正開始拖曳時</b>用的是哪種骨架；只是按 ↑↓ 看過的不算</td></tr>
+  <tr><td>效果</td><td>下次遇到類似形狀的 part，把常用的那種排到第一個，需要按 ↑↓ 的次數越來越少</td></tr>
+  <tr><td>呈現</td><td>不顯示任何東西，使用者只會感覺「預設越來越準」</td></tr>
+  <tr><td>重設</td><td>保留一個指令（例如 <code>MPD_ResetPreference</code>），平常用不到</td></tr>
+</table>
+
+<!-- ================================ 8 ================================ -->
+<h2><span class="no">8</span>設計演變：與面板版的差異</h2>
+<table class="keep">
+  <tr><th style="width:30%">v0.1 面板版有的</th><th style="width:24%">現在</th><th>原因</th></tr>
+  <tr><td>側邊面板、部件清單</td><td>拿掉</td><td>視圖本身就是清單</td></tr>
+  <tr><td>方法卡片、分數條、縮圖、推薦原因</td><td>拿掉</td><td>使用者不需要知道方法和分數；核心層也不用新增「推薦原因」欄位</td></tr>
+  <tr><td>數字鍵 1～4 切換方法</td><td>改成 ↑↓</td><td>不用知道有幾種、叫什麼</td></tr>
+  <tr><td>編輯歷程列表</td><td>拿掉</td><td>用 Rhino 原生 Undo</td></tr>
+  <tr><td>控制點數量選項、設定頁</td><td>拿掉</td><td>用核心層預設值</td></tr>
+  <tr><td>6 個指令</td><td>1 個主指令＋1 個重設偏好</td><td>流程全部在同一個指令中完成</td></tr>
+  <tr><td>輸出到固定圖層</td><td><b>Bake 設定視窗</b></td><td>使用者自選圖層與群組，類似 Grasshopper</td></tr>
+</table>
+<div class="box info"><b>對核心層 API 的影響：</b>仍然只用規格書已有的 F1～F9，不需要新增函式。規格書 v0.2 只補充了兩點說明：<code>Ranking.order</code> 須包含全部四個方法（↑↓ 依此循環），以及 OB 角點的固定排列順序（「點盒子的面」需要）。Bake 完全是外掛層的工作。</div>
+
+<!-- ================================ 9 ================================ -->
+<h2><span class="no">9</span>風險與要先驗證的事</h2>
+<table class="keep">
+  <tr><th style="width:22%">風險</th><th style="width:38%">說明</th><th>對策</th></tr>
+  <tr><td><b>↑↓ 按鍵能不能接到</b>（最大風險）</td><td>Rhino 裡 ↑↓ 預設用在指令列的歷史指令；外掛能不能攔截 ↑↓、而且不觸發 Rhino 原本的功能，<b>必須在 Rhino 8 實機驗證</b></td><td>開發計劃 P1 第一個驗證項目。備案依序：PageUp／PageDown → Shift＋滑鼠滾輪 → 指令列可點的選項「下一種骨架」</td></tr>
+  <tr><td>點線條的判定</td><td>骨架線很細，所有 part 的線都顯示時可能點不準</td><td>點選容差用螢幕像素（例如 6 px）；滑鼠移上去先高亮，確認會點到哪一段</td></tr>
+  <tr><td>大量 part 同時半透明</td><td>30 個 part 都半透明時的畫面效能和清晰度</td><td>P1 實測；必要時聚焦以外的 part 改用線框</td></tr>
+  <tr><td>使用者不知道可以換骨架</td><td>沒有面板，可能沒發現 ↑↓</td><td>指令列提示一直顯示；●○○ 指示也提醒還有其他骨架</td></tr>
+  <tr><td>研究和除錯時需要知道是哪種方法</td><td>介面完全不顯示</td><td>指令列選項「顯示方法名稱」（預設關閉）；偏好紀錄也記下方法名稱</td></tr>
+</table>
+
+<!-- ================================ 10 ================================ -->
+<h2><span class="no">10</span>情境演練：把椅子加高 10 公分</h2>
+<ol>
+  <li>框選整張椅子的 9 個 parts → 按工具列按鈕。9 個骨架陸續出現，所有 mesh 變成半透明。</li>
+  <li>點左前椅腳的盒子<b>底面</b> → 聚焦到椅腳，並選到底面 4 個角。</li>
+  <li>Shift 點另外 3 根椅腳的底面 → 一共選到 16 個角。</li>
+  <li>Gumball 往下拖，輸入 100 → 4 根椅腳同時變長，即時預覽。</li>
+  <li>點椅背 → 聚焦椅背 → 不想用盒子，按 ↓ → 換成輪廓骨架 → 點輪廓頂端那段線往後拉，椅背變成弧形。坐墊和椅腳的骨架線全程都在畫面上。</li>
+  <li>Enter → Bake 視窗：圖層選 <code>Chair::Edited</code>、全部組成群組 <code>Chair_edited</code> → Bake。</li>
+</ol>
+<div class="box plug">全程：只有最後一個設定視窗；使用者沒看到任何方法名稱。</div>
+
+<!-- ================================ 11 ================================ -->
+<h2><span class="no">11</span>決策紀錄與待決問題</h2>
+<table class="keep">
+  <tr><th style="width:6%">#</th><th style="width:44%">問題</th><th>建議／決定</th></tr>
+  <tr><td>Q1</td><td>骨架顏色：全部同一色，還是依種類不同色（但不標名稱）</td><td>建議：同一色；聚焦中的 part 加深</td></tr>
+  <tr><td>Q2</td><td>要不要顯示 ●○○ 位置指示</td><td>建議：顯示在聚焦中的 part 旁；指令列選項可關閉</td></tr>
+  <tr><td>Q3</td><td>要不要 Shift+Enter「用上次設定直接 Bake」</td><td><b>✅ 已定案：要</b></td></tr>
+  <tr><td>Q4</td><td>再次 Bake 時取代上次的輸出，還是另存</td><td><b>✅ 已定案：預設取代，視窗中可選另存</b></td></tr>
+  <tr><td>Q5</td><td>Bake 視窗的欄位</td><td><b>✅ 已定案：照第 5.2 節</b></td></tr>
+  <tr><td>Q6</td><td>指令名稱</td><td>建議盡早決定，例如 <code>MPD</code> 或一個產品名</td></tr>
+</table>
+
+<!-- ================================ 12 ================================ -->
+<h2><span class="no">12</span>相關文件的同步狀態</h2>
+<table class="keep">
+  <tr><th style="width:36%">文件</th><th>狀態</th></tr>
+  <tr><td>《外掛層開發計劃書（Rhino 8）》v0.2</td><td>✅ 已同步：拿掉面板、1 個主指令、新介面示意圖、Bake 設定視窗、P1 新增三項驗證、時程重排</td></tr>
+  <tr><td>《核心層 API 介面規格書》v0.2</td><td>✅ 已同步：函式不變；補充「外掛層的呼叫模式」、<code>Ranking.order</code> 須含全部四個方法、OB 角點固定順序</td></tr>
+  <tr><td>《Rhino 7 與 Rhino 8 方案比較》v1.1</td><td>✅ 已同步：操作流程描述</td></tr>
+</table>
+
+</body>
+</html>
