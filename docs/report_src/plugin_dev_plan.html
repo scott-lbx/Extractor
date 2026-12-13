@@ -25,6 +25,7 @@
   .subtitle{ color:var(--muted); font-size:11pt; margin-bottom:10px; }
   .meta{ font-size:9pt; color:var(--muted); }
   .meta td{ border:none; padding:1px 14px 1px 0; }
+  .meta td:first-child{ white-space:nowrap; }
   table{ width:100%; border-collapse:collapse; font-size:9pt; margin:6px 0 8px; }
   table.keep{ break-inside:avoid; }
   th,td{ border:1px solid var(--line); padding:4px 7px; vertical-align:top; }
@@ -57,15 +58,16 @@
 <h1>外掛層開發計劃書</h1>
 <div class="subtitle">多路徑骨架萃取與編輯外掛（Rhino 8 版）</div>
 <table class="meta">
-  <tr><td>文件版本</td><td>v0.1（草案）</td></tr>
+  <tr><td>文件版本</td><td>v0.2（草案）</td></tr>
   <tr><td>日期</td><td>2026-12-13</td></tr>
-  <tr><td>適用範圍</td><td>外掛層（使用者端）：介面、互動、預覽顯示、狀態管理、打包</td></tr>
-  <tr><td>相關文件</td><td>《Rhino 7 與 Rhino 8 方案比較》、《核心層 API 介面規格書 v0.1》</td></tr>
+  <tr><td>適用範圍</td><td>外掛層（使用者端）：介面、互動、預覽顯示、狀態管理、Bake、打包</td></tr>
+  <tr><td>相關文件</td><td>《Rhino 7 與 Rhino 8 方案比較 v1.1》、《核心層 API 介面規格書 v0.2》</td></tr>
+  <tr><td>修訂紀錄</td><td>v0.2：介面改為極簡互動（無面板、使用者不需知道萃取方法）；↑↓ 切換骨架；點線條或控制點編輯；新增 Bake 設定視窗；技術驗證項目與時程內容重新安排</td></tr>
 </table>
 
 <div class="box info" style="margin-top:12px">
   <h3>摘要</h3>
-  <p>在 Rhino 8 中開發一個外掛：使用者框選已分割的家具部件，外掛呼叫核心層自動推薦並萃取骨架線；使用者用 Gumball 拖曳控制點、即時預覽 mesh 變形，完成後輸出新的 mesh。外掛會記錄使用者選擇的萃取方法，逐步調整推薦順序。</p>
+  <p>在 Rhino 8 中開發一個外掛：使用者<b>框選一次整件家具</b>，所有 part 的骨架線同時出現、mesh 變成半透明；<b>點選 part 聚焦，按 ↑↓ 換骨架</b>；<b>點骨架線條或控制點</b>，用 Gumball 拖曳並即時預覽；最後以類似 Grasshopper 的 <b>Bake 設定視窗</b>選擇圖層與群組輸出新的 mesh。介面沒有面板，使用者不需要知道背後有哪些萃取方法。外掛會記錄使用者實際使用的骨架，逐步讓預設越來越準。</p>
   <ul style="margin-bottom:0">
     <li><b>技術路線</b>：Rhino 8 的 Python 3 外掛，直接 <code>import</code> 核心層套件；效能熱點必要時以少量 C# 輔助元件處理。</li>
     <li><b>開發方式</b>：先用「依 API 規格撰寫的替身核心」開發全部介面；核心層一次交付後再替換、整合與驗收。</li>
@@ -75,8 +77,8 @@
 
 <div class="kpi">
   <div><b>≥ 30 fps</b><span>拖曳預覽最低要求（目標 60 fps）</span></div>
-  <div><b>&lt; 1 秒</b><span>框選 10 個部件到顯示骨架（不含 CA）</span></div>
-  <div><b>4 種</b><span>萃取方法可隨時切換（M／OB／SL／CA）</span></div>
+  <div><b>&lt; 1 秒</b><span>框選 10 個部件到全部骨架出現（不含 CA）</span></div>
+  <div><b>1 個指令</b><span>無面板；↑↓ 換骨架、Enter 進入 Bake</span></div>
   <div><b>15 週</b><span>預估總時程</span></div>
 </div>
 
@@ -100,49 +102,59 @@
 <h2><span class="no">1</span>目標與範圍</h2>
 
 <figure>
-<svg viewBox="0 0 680 150" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
+<svg viewBox="0 0 680 158" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
   <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94a3"/></marker></defs>
-  <g font-size="12" text-anchor="middle">
-    <rect x="2" y="30" width="100" height="78" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
-    <circle cx="52" cy="30" r="11" fill="#4c5fd5"/><text x="52" y="34.5" fill="#fff" font-size="11" font-weight="700">1</text>
-    <text x="52" y="64" font-weight="700">選取部件</text><text x="52" y="82" fill="#5f6b7a" font-size="10.5">一次多選</text><text x="52" y="97" fill="#5f6b7a" font-size="10.5">多個 mesh</text>
-    <rect x="118" y="30" width="100" height="78" rx="10" fill="#e9f6ef" stroke="#2b8a5e" stroke-width="1.6"/>
-    <circle cx="168" cy="30" r="11" fill="#2b8a5e"/><text x="168" y="34.5" fill="#fff" font-size="11" font-weight="700">2</text>
-    <text x="168" y="64" font-weight="700">自動分類</text><text x="168" y="82" fill="#5f6b7a" font-size="10.5">推薦萃取法</text><text x="168" y="97" fill="#5f6b7a" font-size="10.5">並排序</text>
-    <rect x="234" y="30" width="100" height="78" rx="10" fill="#e9f6ef" stroke="#2b8a5e" stroke-width="1.6"/>
-    <circle cx="284" cy="30" r="11" fill="#2b8a5e"/><text x="284" y="34.5" fill="#fff" font-size="11" font-weight="700">3</text>
-    <text x="284" y="64" font-weight="700">萃取骨架</text><text x="284" y="82" fill="#5f6b7a" font-size="10.5">M / OB / SL / CA</text><text x="284" y="97" fill="#5f6b7a" font-size="10.5">可切換方法</text>
-    <rect x="350" y="30" width="100" height="78" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
-    <circle cx="400" cy="30" r="11" fill="#4c5fd5"/><text x="400" y="34.5" fill="#fff" font-size="11" font-weight="700">4</text>
-    <text x="400" y="64" font-weight="700">Gumball 編輯</text><text x="400" y="82" fill="#5f6b7a" font-size="10.5">拖曳控制點</text><text x="400" y="97" fill="#5f6b7a" font-size="10.5">調整形狀</text>
-    <rect x="466" y="30" width="100" height="78" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
-    <circle cx="516" cy="30" r="11" fill="#4c5fd5"/><text x="516" y="34.5" fill="#fff" font-size="11" font-weight="700">5</text>
-    <text x="516" y="64" font-weight="700">即時預覽</text><text x="516" y="82" fill="#5f6b7a" font-size="10.5">拖曳中 mesh</text><text x="516" y="97" fill="#5f6b7a" font-size="10.5">同步變形</text>
-    <rect x="582" y="30" width="96" height="78" rx="10" fill="#e9f6ef" stroke="#2b8a5e" stroke-width="1.6"/>
-    <circle cx="630" cy="30" r="11" fill="#2b8a5e"/><text x="630" y="34.5" fill="#fff" font-size="11" font-weight="700">6</text>
-    <text x="630" y="64" font-weight="700">產生新 mesh</text><text x="630" y="82" fill="#5f6b7a" font-size="10.5">變形與重建</text><text x="630" y="97" fill="#5f6b7a" font-size="10.5">可 Undo</text>
+  <g font-size="11.5" text-anchor="middle">
+    <rect x="2" y="30" width="86" height="78" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
+    <circle cx="45" cy="30" r="11" fill="#4c5fd5"/><text x="45" y="34.5" fill="#fff" font-size="11" font-weight="700">1</text>
+    <text x="45" y="62" font-weight="700">框選家具</text><text x="45" y="80" fill="#5f6b7a" font-size="10">一次框選</text><text x="45" y="95" fill="#5f6b7a" font-size="10">所有 parts</text>
+
+    <rect x="100" y="30" width="86" height="78" rx="10" fill="#e9f6ef" stroke="#2b8a5e" stroke-width="1.6"/>
+    <circle cx="143" cy="30" r="11" fill="#2b8a5e"/><text x="143" y="34.5" fill="#fff" font-size="11" font-weight="700">2</text>
+    <text x="143" y="62" font-weight="700">分類＋萃取</text><text x="143" y="80" fill="#5f6b7a" font-size="10">全部骨架出現</text><text x="143" y="95" fill="#5f6b7a" font-size="10">mesh 半透明</text>
+
+    <rect x="198" y="30" width="86" height="78" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
+    <circle cx="241" cy="30" r="11" fill="#4c5fd5"/><text x="241" y="34.5" fill="#fff" font-size="11" font-weight="700">3</text>
+    <text x="241" y="62" font-weight="700">聚焦 part</text><text x="241" y="80" fill="#5f6b7a" font-size="10">↑↓ 換骨架</text><text x="241" y="95" fill="#5f6b7a" font-size="10">其他骨架仍顯示</text>
+
+    <rect x="296" y="30" width="86" height="78" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
+    <circle cx="339" cy="30" r="11" fill="#4c5fd5"/><text x="339" y="34.5" fill="#fff" font-size="11" font-weight="700">4</text>
+    <text x="339" y="62" font-weight="700">點線條／點</text><text x="339" y="80" fill="#5f6b7a" font-size="10">Gumball</text><text x="339" y="95" fill="#5f6b7a" font-size="10">拖曳修改</text>
+
+    <rect x="394" y="30" width="86" height="78" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
+    <circle cx="437" cy="30" r="11" fill="#4c5fd5"/><text x="437" y="34.5" fill="#fff" font-size="11" font-weight="700">5</text>
+    <text x="437" y="62" font-weight="700">即時預覽</text><text x="437" y="80" fill="#5f6b7a" font-size="10">拖曳中 mesh</text><text x="437" y="95" fill="#5f6b7a" font-size="10">同步變形</text>
+
+    <rect x="492" y="30" width="86" height="78" rx="10" fill="#e9f6ef" stroke="#2b8a5e" stroke-width="1.6"/>
+    <circle cx="535" cy="30" r="11" fill="#2b8a5e"/><text x="535" y="34.5" fill="#fff" font-size="11" font-weight="700">6</text>
+    <text x="535" y="62" font-weight="700">正式變形</text><text x="535" y="80" fill="#5f6b7a" font-size="10">放開滑鼠後</text><text x="535" y="95" fill="#5f6b7a" font-size="10">變形與重建</text>
+
+    <rect x="590" y="30" width="88" height="78" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
+    <circle cx="634" cy="30" r="11" fill="#4c5fd5"/><text x="634" y="34.5" fill="#fff" font-size="11" font-weight="700">7</text>
+    <text x="634" y="62" font-weight="700">Bake</text><text x="634" y="80" fill="#5f6b7a" font-size="10">選圖層、群組</text><text x="634" y="95" fill="#5f6b7a" font-size="10">輸出新 mesh</text>
   </g>
   <g stroke="#8a94a3" stroke-width="1.6" marker-end="url(#ar)">
-    <line x1="103" y1="69" x2="116" y2="69"/><line x1="219" y1="69" x2="232" y2="69"/><line x1="335" y1="69" x2="348" y2="69"/>
-    <line x1="451" y1="69" x2="464" y2="69"/><line x1="567" y1="69" x2="580" y2="69"/>
+    <line x1="89" y1="69" x2="98" y2="69"/><line x1="187" y1="69" x2="196" y2="69"/><line x1="285" y1="69" x2="294" y2="69"/>
+    <line x1="383" y1="69" x2="392" y2="69"/><line x1="481" y1="69" x2="490" y2="69"/><line x1="579" y1="69" x2="588" y2="69"/>
   </g>
-  <path d="M516,110 C516,140 400,140 400,112" fill="none" stroke="#4c5fd5" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar)"/>
-  <text x="458" y="146" font-size="10" text-anchor="middle" fill="#4c5fd5">反覆調整</text>
+  <path d="M535,110 C535,148 241,148 241,112" fill="none" stroke="#4c5fd5" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+  <text x="388" y="154" font-size="10" text-anchor="middle" fill="#4c5fd5">換其他 part 或繼續修改（反覆調整）</text>
 </svg>
 <div style="display:flex;gap:14px;justify-content:center;font-size:8.8pt;color:#5f6b7a"><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#4c5fd5;margin-right:4px"></span>外掛層負責</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#2b8a5e;margin-right:4px"></span>外掛層呼叫核心層</span></div>
-<figcaption><b>圖 1</b>　使用者操作流程。外掛層負責整個流程的介面與互動；第 2、3、6 步的運算由核心層提供。</figcaption>
+<figcaption><b>圖 1</b>　使用者操作流程。外掛層負責整個流程的介面與互動；第 2、6 步的運算由核心層提供（第 3 步換骨架時，必要時也會在背景呼叫核心層萃取）。</figcaption>
 </figure>
 
 <table class="keep">
   <tr><th style="width:50%">本計劃範圍內（外掛層）</th><th>本計劃範圍外（核心層負責）</th></tr>
   <tr><td>
     <ul style="margin:0 0 0 16px">
-      <li>指令、側邊面板、方法切換介面</li>
-      <li>骨架線與控制點的顯示</li>
-      <li>Gumball 拖曳與即時預覽</li>
+      <li>單一主指令、聚焦與 ↑↓ 切換骨架</li>
+      <li>骨架線、控制點、半透明 mesh 的顯示</li>
+      <li>點線條／點／面的選取判定，Gumball 拖曳與即時預覽</li>
+      <li>Bake 設定視窗（圖層、群組、屬性）</li>
       <li>Undo、存檔後可繼續編輯</li>
       <li>錯誤提示與背景執行</li>
-      <li>使用者偏好紀錄與推薦重新排序</li>
+      <li>偏好學習（調整骨架的預設順序）</li>
       <li>替身核心（開發用）、整合測試、打包發佈</li>
     </ul></td><td>
     <ul style="margin:0 0 0 16px">
@@ -156,20 +168,20 @@
 
 <!-- ================================ 2 ================================ -->
 <h2><span class="no">2</span>技術選型</h2>
-<table class="keep">
-  <tr><th style="width:24%">項目</th><th style="width:38%">選擇</th><th>理由與說明</th></tr>
+<table>
+  <tr><th style="width:22%">項目</th><th style="width:36%">選擇</th><th>理由與說明</th></tr>
   <tr><td>Rhino 版本</td><td><b>Rhino 8</b>（Windows）</td><td>內建 CPython 3.9，可直接載入核心層的 numpy、scipy、trimesh、scikit-learn</td></tr>
   <tr><td>外掛語言</td><td><b>Python 3</b>（RhinoCommon API）</td><td>與核心層同語言，直接 <code>import</code>，不需要跨程序通訊</td></tr>
-  <tr><td>效能熱點</td><td>必要時加入少量 <b>C# 輔助元件</b></td><td>例如大量頂點寫回 Rhino Mesh；只做資料搬移，不含研究邏輯（第 1 階段實測後決定）</td></tr>
+  <tr><td>效能熱點</td><td>必要時加入少量 <b>C# 輔助元件</b></td><td>例如大量頂點寫回 Rhino Mesh；只做資料搬移，不含研究邏輯（P1 實測後決定）</td></tr>
   <tr><td>專案與打包</td><td>Rhino 8 Script Editor 專案 → <b>.rhp ＋ Yak 套件</b></td><td>使用者用 Package Manager 安裝；相依套件以 <code># r:</code> 宣告自動安裝</td></tr>
-  <tr><td>介面</td><td><b>Eto.Forms</b> 停靠面板</td><td>Rhino 原生的跨平台 UI 框架；備案為浮動視窗</td></tr>
-  <tr><td>視圖顯示</td><td><b>DisplayConduit</b></td><td>骨架線、控制點、預覽 mesh 都由 conduit 繪製，不寫入文件，重繪快</td></tr>
+  <tr><td>主要互動</td><td><b>單一指令＋視圖內操作</b></td><td>沒有面板；指令執行中處理滑鼠點選、↑↓ 按鍵與 Gumball；指令列顯示一行提示和可點選的選項</td></tr>
+  <tr><td>對話框</td><td><b>Eto.Forms</b>（只有 Bake 設定視窗）</td><td>Rhino 原生 UI 框架，可讀取文件的圖層樹</td></tr>
+  <tr><td>視圖顯示</td><td><b>DisplayConduit</b></td><td>骨架線、控制點、半透明 mesh、預覽 mesh 都由 conduit 繪製，不寫入文件，重繪快</td></tr>
   <tr><td>拖曳操作</td><td><b>Rhino.UI.Gumball</b>（自訂 Gumball）</td><td>拖曳中每一格都能收到位移，用於即時預覽</td></tr>
-  <tr><td>存檔</td><td>物件 UserString ＋ 文件字串表</td><td>保存方法、控制點、序列化的綁定資料（API F9）</td></tr>
+  <tr><td>存檔</td><td>物件 UserString ＋ 文件字串表</td><td>保存骨架、控制點、序列化的綁定資料（API F9）、Bake 設定</td></tr>
   <tr><td>背景執行</td><td>背景執行緒 ＋ 回到 UI 執行緒更新畫面</td><td>分類、萃取、綁定不卡住 Rhino 介面</td></tr>
-  <tr><td>版本控制</td><td>Git</td><td>外掛層與核心層分開管理，以 API 版本號對接</td></tr>
 </table>
-<p class="meta">註：Script Editor 專案發佈 .rhp／Yak、Python 中註冊停靠面板、自訂 Gumball 的實作方式，都列入第 1 階段的技術驗證，先確認可行再展開。</p>
+<p class="meta">註：↑↓ 按鍵攔截、骨架線點選判定、大量半透明 mesh 的顯示效能、自訂 Gumball、Script Editor 專案發佈 .rhp／Yak，都列入 P1 技術驗證，先確認可行再展開。</p>
 
 <!-- ================================ 3 ================================ -->
 <h2><span class="no">3</span>外掛層架構</h2>
@@ -179,166 +191,271 @@
   <defs><marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94a3"/></marker></defs>
   <rect x="6" y="6" width="668" height="250" rx="12" fill="#f8f9ff" stroke="#4c5fd5" stroke-width="1.8"/>
   <text x="22" y="28" font-size="13" font-weight="700" fill="#4c5fd5">外掛層（Rhino 8 內，Python 3）</text>
-  <!-- row 1: UI -->
   <g font-size="11" text-anchor="middle">
     <rect x="22" y="40" width="636" height="50" rx="8" fill="#eef0fd" stroke="#c5ccf5"/>
-    <text x="40" y="58" text-anchor="start" font-weight="700" fill="#4c5fd5" font-size="10.5">介面層</text>
-    <rect x="100" y="48" width="170" height="34" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="185" y="69">指令（Commands）</text>
-    <rect x="280" y="48" width="170" height="34" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="365" y="69">側邊面板（Eto）</text>
-    <rect x="460" y="48" width="190" height="34" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="555" y="69">訊息與錯誤提示</text>
+    <text x="40" y="69" text-anchor="start" font-weight="700" fill="#4c5fd5" font-size="10.5">介面層</text>
+    <rect x="100" y="48" width="170" height="34" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="185" y="69">主指令（單一指令）</text>
+    <rect x="280" y="48" width="170" height="34" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="365" y="69">Bake 設定視窗（Eto）</text>
+    <rect x="460" y="48" width="190" height="34" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="555" y="69">指令列提示與訊息</text>
   </g>
-  <!-- row 2 -->
-  <g font-size="11" text-anchor="middle">
+  <g font-size="10.5" text-anchor="middle">
     <rect x="22" y="100" width="636" height="66" rx="8" fill="#fff" stroke="#c5ccf5"/>
-    <text x="40" y="118" text-anchor="start" font-weight="700" fill="#4c5fd5" font-size="10.5">互動與顯示</text>
-    <rect x="100" y="124" width="130" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="165" y="145">選取管理</text>
-    <rect x="240" y="124" width="130" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="305" y="145">Gumball 控制</text>
-    <rect x="380" y="124" width="130" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="445" y="145">預覽計算器</text>
-    <rect x="520" y="124" width="130" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="585" y="145">顯示 Conduit</text>
+    <text x="40" y="118" text-anchor="start" font-weight="700" fill="#4c5fd5">互動與顯示</text>
+    <rect x="100" y="124" width="102" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="151" y="145">聚焦與點選判定</text>
+    <rect x="212" y="124" width="102" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="263" y="145">按鍵（↑↓）</text>
+    <rect x="324" y="124" width="102" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="375" y="145">Gumball 控制</text>
+    <rect x="436" y="124" width="102" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="487" y="145">預覽計算器</text>
+    <rect x="548" y="124" width="102" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="599" y="145">顯示 Conduit</text>
   </g>
-  <!-- row 3 -->
-  <g font-size="11" text-anchor="middle">
+  <g font-size="10.5" text-anchor="middle">
     <rect x="22" y="176" width="636" height="70" rx="8" fill="#fff" stroke="#c5ccf5"/>
-    <text x="40" y="194" text-anchor="start" font-weight="700" fill="#4c5fd5" font-size="10.5">狀態與服務</text>
-    <rect x="100" y="202" width="100" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="150" y="223">部件狀態</text>
-    <rect x="208" y="202" width="100" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="258" y="223">Undo／存檔</text>
-    <rect x="316" y="202" width="100" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="366" y="223">背景工作</text>
-    <rect x="424" y="202" width="100" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="474" y="223">偏好學習</text>
-    <rect x="532" y="202" width="118" height="34" rx="6" fill="#fff" stroke="#4c5fd5" stroke-width="1.6"/><text x="591" y="223" font-weight="700" fill="#4c5fd5">核心轉接器</text>
+    <text x="40" y="194" text-anchor="start" font-weight="700" fill="#4c5fd5">狀態與服務</text>
+    <rect x="100" y="202" width="84" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="142" y="223">部件狀態</text>
+    <rect x="193" y="202" width="84" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="235" y="223">候選骨架快取</text>
+    <rect x="286" y="202" width="84" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="328" y="223">Undo／存檔</text>
+    <rect x="379" y="202" width="84" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="421" y="223">背景工作</text>
+    <rect x="472" y="202" width="84" height="34" rx="6" fill="#eef0fd" stroke="#c5ccf5"/><text x="514" y="223">偏好學習</text>
+    <rect x="565" y="202" width="85" height="34" rx="6" fill="#fff" stroke="#4c5fd5" stroke-width="1.6"/><text x="607" y="223" font-weight="700" fill="#4c5fd5">核心轉接器</text>
   </g>
-  <!-- arrows down to core -->
-  <path d="M591,236 L591,280" stroke="#1f2933" stroke-width="1.5" marker-end="url(#a3)"/>
-  <text x="600" y="262" font-size="10" fill="#1f2933">import</text>
-  <!-- core boxes -->
+  <path d="M607,236 L607,280" stroke="#1f2933" stroke-width="1.5" marker-end="url(#a3)"/>
+  <text x="614" y="264" font-size="10" fill="#1f2933">import</text>
   <rect x="420" y="282" width="254" height="60" rx="10" fill="#e9f6ef" stroke="#2b8a5e" stroke-width="1.6"/>
   <text x="547" y="306" font-size="12" font-weight="700" text-anchor="middle" fill="#2b8a5e">正式核心層（交付後）</text>
   <text x="547" y="326" font-size="10" text-anchor="middle" fill="#5f6b7a">依《核心層 API 介面規格書》</text>
   <rect x="140" y="282" width="254" height="60" rx="10" fill="#fff" stroke="#8a94a3" stroke-dasharray="5 4"/>
   <text x="267" y="306" font-size="12" font-weight="700" text-anchor="middle" fill="#5f6b7a">替身核心（開發用）</text>
   <text x="267" y="326" font-size="10" text-anchor="middle" fill="#5f6b7a">同一套 API，回傳簡化結果</text>
-  <path d="M532,226 C420,250 300,250 270,280" fill="none" stroke="#8a94a3" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a3)"/>
-  <text x="300" y="268" font-size="9.5" fill="#5f6b7a">開發期間</text>
-  <text x="16" y="306" font-size="10" fill="#5f6b7a">切換設定</text>
-  <text x="16" y="321" font-size="10" fill="#5f6b7a">即可替換</text>
+  <path d="M565,226 C440,250 310,250 275,280" fill="none" stroke="#8a94a3" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a3)"/>
+  <text x="330" y="270" font-size="9.5" fill="#5f6b7a">開發期間</text>
+  <text x="20" y="306" font-size="10" fill="#5f6b7a">改一個設定</text>
+  <text x="20" y="321" font-size="10" fill="#5f6b7a">就能替換</text>
 </svg>
 <figcaption><b>圖 2</b>　外掛層模組架構。所有對核心層的呼叫都經過「核心轉接器」，所以開發期間可以用替身核心，交付後只要切換設定就能換成正式核心。</figcaption>
 </figure>
 
-<table class="keep">
+<table>
   <tr><th style="width:18%">模組</th><th>職責</th></tr>
-  <tr><td>指令</td><td><code>MPD_Extract</code>、<code>MPD_Edit</code>、<code>MPD_Switch</code>、<code>MPD_Bake</code>、<code>MPD_Panel</code>、<code>MPD_ResetPreference</code>（第 4 節）</td></tr>
-  <tr><td>側邊面板</td><td>部件清單、各方法分數、切換方法、推薦原因、操作按鈕</td></tr>
-  <tr><td>選取管理</td><td>過濾出 mesh 物件、記錄部件與 Rhino 物件的對應</td></tr>
-  <tr><td>Gumball 控制</td><td>點選控制點時顯示 Gumball，取得拖曳中的位移，處理放開與取消</td></tr>
+  <tr><td>主指令</td><td>框選 parts、進入骨架編輯、處理滑鼠與按鍵、指令列選項（<code>Bake</code>、<code>離開</code>、研究用選項）</td></tr>
+  <tr><td>Bake 設定視窗</td><td>圖層、群組、物件屬性、原始 mesh 處理、記住設定（第 4.5 節）</td></tr>
+  <tr><td>聚焦與點選判定</td><td>判斷滑鼠點到的是 mesh、控制點、骨架線段或盒子的面；管理聚焦中的 part；跨 part 多選</td></tr>
+  <tr><td>按鍵（↑↓）</td><td>攔截 ↑↓，依循環順序切換聚焦中 part 的骨架（備案按鍵見第 10 節）</td></tr>
+  <tr><td>Gumball 控制</td><td>選取線條或控制點時顯示 Gumball，取得拖曳中的位移，處理放開與取消</td></tr>
   <tr><td>預覽計算器</td><td>以核心層提供的預覽權重計算 <code>V = V₀ + W·ΔC</code>，更新預覽 mesh</td></tr>
-  <tr><td>顯示 Conduit</td><td>繪製骨架線、控制點、預覽 mesh、選取高亮</td></tr>
-  <tr><td>部件狀態</td><td>每個部件的狀態機（第 5 節）、目前方法、Ranking、Proxy、Binding</td></tr>
-  <tr><td>Undo／存檔</td><td>放開滑鼠與輸出時建立 Undo 紀錄；存檔時寫入方法、控制點、綁定資料</td></tr>
-  <tr><td>背景工作</td><td>在背景執行分類、萃取、綁定；回報進度、支援取消</td></tr>
-  <tr><td>偏好學習</td><td>記錄使用者最後採用的方法，調整推薦順序（第 7 節）</td></tr>
+  <tr><td>顯示 Conduit</td><td>繪製所有 part 的骨架線、聚焦 part 的控制點、半透明 mesh、預覽 mesh、高亮與位置指示</td></tr>
+  <tr><td>部件狀態</td><td>每個部件的狀態機（第 5 節）、目前的骨架、Ranking、Proxy、Binding</td></tr>
+  <tr><td>候選骨架快取</td><td>保存每個 part「目前形狀」上已算好的各種骨架與綁定，↑↓ 時直接切換</td></tr>
+  <tr><td>Undo／存檔</td><td>放開滑鼠與 Bake 時建立 Undo 紀錄；存檔時寫入骨架、控制點、綁定資料、Bake 設定</td></tr>
+  <tr><td>背景工作</td><td>在背景執行分類、萃取、綁定與預先計算；回報進度、支援取消</td></tr>
+  <tr><td>偏好學習</td><td>記錄使用者實際拿來拖曳的骨架，調整循環順序（第 7 節）</td></tr>
   <tr><td>核心轉接器</td><td>Rhino Mesh 與 <code>MeshInput</code> 互轉（三角化）、API 版本檢查、錯誤碼轉成使用者訊息</td></tr>
 </table>
 
 <!-- ================================ 4 ================================ -->
 <h2 class="pb"><span class="no">4</span>使用者介面設計</h2>
+<p>介面只有三樣東西：<b>part、骨架線、控制點</b>。沒有面板；萃取方法的名稱（M／OB／SL／CA）只存在系統內部，使用者看到的是「這個骨架好不好拉」。</p>
 
 <figure>
-<svg viewBox="0 0 680 360" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
-  <!-- viewport -->
-  <rect x="4" y="4" width="430" height="352" rx="8" fill="#fbfbfc" stroke="#adb5bd"/>
-  <rect x="4" y="4" width="430" height="22" rx="8" fill="#e9ecef"/>
+<svg viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
+  <rect x="4" y="4" width="672" height="334" rx="8" fill="#fbfbfc" stroke="#adb5bd"/>
+  <rect x="4" y="4" width="672" height="22" rx="8" fill="#e9ecef"/>
   <text x="14" y="19" font-size="10" fill="#495057">Perspective</text>
-  <!-- grid -->
-  <g stroke="#e9ecef" stroke-width="1">
-    <line x1="40" y1="300" x2="400" y2="300"/><line x1="60" y1="320" x2="380" y2="280"/><line x1="40" y1="270" x2="400" y2="330"/>
+  <g stroke="#eceef1" stroke-width="1">
+    <line x1="120" y1="318" x2="560" y2="318"/><line x1="150" y1="330" x2="530" y2="300"/>
   </g>
-  <!-- chair parts (gray meshes) -->
-  <g fill="#dee2e6" stroke="#adb5bd" stroke-width="1">
-    <!-- backrest -->
-    <path d="M150,60 L290,60 L300,170 L140,170 Z"/>
-    <!-- seat -->
-    <path d="M120,175 L320,175 L345,215 L100,215 Z"/>
-    <!-- legs -->
-    <rect x="112" y="215" width="14" height="80"/><rect x="318" y="215" width="14" height="80"/>
-    <rect x="160" y="212" width="12" height="62"/><rect x="276" y="212" width="12" height="62"/>
+  <!-- translucent meshes -->
+  <g fill="#ced4da" fill-opacity="0.35" stroke="#ced4da" stroke-width="1">
+    <path d="M250,50 L410,50 L420,160 L240,160 Z"/>
+    <path d="M220,166 L440,166 L468,210 L192,210 Z"/>
+    <rect x="203" y="210" width="16" height="92"/><rect x="442" y="210" width="16" height="92"/>
+    <rect x="256" y="208" width="13" height="70"/><rect x="392" y="208" width="13" height="70"/>
   </g>
-  <!-- SL outline on backrest -->
-  <polygon points="152,64 220,58 288,64 296,118 298,166 220,168 142,166 146,118" fill="none" stroke="#e8590c" stroke-width="2"/>
-  <g fill="#e8590c"><circle cx="152" cy="64" r="4"/><circle cx="220" cy="58" r="4"/><circle cx="288" cy="64" r="4"/><circle cx="296" cy="118" r="4"/><circle cx="298" cy="166" r="4"/><circle cx="220" cy="168" r="4"/><circle cx="142" cy="166" r="4"/><circle cx="146" cy="118" r="4"/></g>
-  <!-- OB on seat -->
-  <g stroke="#2b8a5e" stroke-width="1.6" fill="none"><polygon points="120,175 320,175 345,215 100,215"/></g>
-  <g fill="#2b8a5e"><circle cx="120" cy="175" r="4"/><circle cx="320" cy="175" r="4"/><circle cx="345" cy="215" r="4"/><circle cx="100" cy="215" r="4"/></g>
-  <!-- M on legs -->
-  <g stroke="#4c5fd5" stroke-width="2"><line x1="119" y1="218" x2="119" y2="292"/><line x1="325" y1="218" x2="325" y2="292"/><line x1="166" y1="215" x2="166" y2="272"/><line x1="282" y1="215" x2="282" y2="272"/></g>
-  <g fill="#4c5fd5"><circle cx="119" cy="218" r="3.5"/><circle cx="119" cy="255" r="3.5"/><circle cx="119" cy="292" r="3.5"/><circle cx="325" cy="218" r="3.5"/><circle cx="325" cy="255" r="3.5"/><circle cx="325" cy="292" r="3.5"/></g>
-  <!-- selected point + gumball -->
-  <circle cx="288" cy="64" r="7" fill="none" stroke="#fab005" stroke-width="2.4"/>
+  <!-- non-focused skeletons: seat box (thin) -->
+  <g stroke="#748ffc" stroke-width="1.3" fill="none">
+    <polygon points="222,168 438,168 465,208 195,208"/>
+    <line x1="211" y1="214" x2="211" y2="298"/>
+    <line x1="262" y1="212" x2="262" y2="274"/><line x1="398" y1="212" x2="398" y2="274"/>
+  </g>
+  <!-- hovered leg (right front) -->
+  <line x1="450" y1="214" x2="450" y2="298" stroke="#fab005" stroke-width="6" stroke-opacity="0.35"/>
+  <line x1="450" y1="214" x2="450" y2="298" stroke="#748ffc" stroke-width="1.3"/>
+  <!-- focused backrest: outline thick + control points -->
+  <polygon points="252,54 330,48 408,54 414,106 416,156 330,158 244,156 246,106" fill="none" stroke="#364fc7" stroke-width="2.6"/>
+  <g fill="#364fc7"><circle cx="252" cy="54" r="4.2"/><circle cx="330" cy="48" r="4.2"/><circle cx="408" cy="54" r="4.2"/><circle cx="414" cy="106" r="4.2"/><circle cx="416" cy="156" r="4.2"/><circle cx="330" cy="158" r="4.2"/><circle cx="244" cy="156" r="4.2"/><circle cx="246" cy="106" r="4.2"/></g>
+  <!-- selected segment -->
+  <line x1="330" y1="48" x2="408" y2="54" stroke="#fab005" stroke-width="5" stroke-opacity="0.75"/>
+  <circle cx="330" cy="48" r="7" fill="none" stroke="#fab005" stroke-width="2.2"/><circle cx="408" cy="54" r="7" fill="none" stroke="#fab005" stroke-width="2.2"/>
+  <!-- gumball at midpoint 369,51 -->
   <g stroke-width="2.6" stroke-linecap="round">
-    <line x1="288" y1="64" x2="338" y2="64" stroke="#e03131"/><line x1="288" y1="64" x2="288" y2="18" stroke="#2f9e44" transform="translate(0,12)"/>
-    <line x1="288" y1="64" x2="312" y2="84" stroke="#1c7ed6"/>
+    <line x1="369" y1="51" x2="415" y2="51" stroke="#e03131"/>
+    <line x1="369" y1="51" x2="369" y2="16" stroke="#2f9e44" transform="translate(0,4)"/>
+    <line x1="369" y1="51" x2="390" y2="70" stroke="#1c7ed6"/>
   </g>
-  <path d="M338,64 l-8,-4 l0,8 z" fill="#e03131"/><path d="M288,30 l-4,8 l8,0 z" fill="#2f9e44"/>
-  <!-- ghost preview -->
-  <path d="M290,60 L318,52 L322,120 L300,170" fill="none" stroke="#4c5fd5" stroke-width="1.2" stroke-dasharray="4 3"/>
-  <text x="326" y="104" font-size="9.5" fill="#4c5fd5">預覽中的新形狀</text>
-  <!-- callouts -->
-  <g font-size="9.5" fill="#495057">
-    <text x="20" y="80">SL 輪廓（椅背）</text><line x1="96" y1="77" x2="140" y2="90" stroke="#adb5bd"/>
-    <text x="20" y="196">OB 外框（椅座）</text><line x1="96" y1="193" x2="110" y2="196" stroke="#adb5bd"/>
-    <text x="20" y="262">M 中心線（椅腳）</text><line x1="104" y1="259" x2="114" y2="259" stroke="#adb5bd"/>
-    <text x="340" y="40">Gumball</text>
+  <path d="M417,51 l-9,-4.5 l0,9 z" fill="#e03131"/><path d="M369,18 l-4.5,9 l9,0 z" fill="#2f9e44"/>
+  <!-- position indicator -->
+  <g transform="translate(436,96)">
+    <rect x="0" y="0" width="42" height="18" rx="9" fill="#fff" stroke="#c5ccf5"/>
+    <circle cx="11" cy="9" r="3.6" fill="#364fc7"/><circle cx="21" cy="9" r="3.6" fill="none" stroke="#364fc7"/><circle cx="31" cy="9" r="3.6" fill="none" stroke="#364fc7"/>
   </g>
-  <!-- panel -->
-  <rect x="446" y="4" width="230" height="352" rx="8" fill="#fff" stroke="#adb5bd"/>
-  <rect x="446" y="4" width="230" height="24" rx="8" fill="#4c5fd5"/>
-  <text x="458" y="21" font-size="11" fill="#fff" font-weight="700">MPD 部件面板</text>
-  <g font-size="10">
-    <text x="456" y="46" fill="#5f6b7a">部件（6）</text>
-    <!-- rows -->
-    <rect x="452" y="52" width="218" height="24" rx="5" fill="#fff4e6" stroke="#e8590c"/>
-    <text x="460" y="68">椅背</text><rect x="560" y="57" width="34" height="14" rx="3" fill="#e8590c"/><text x="577" y="68" fill="#fff" text-anchor="middle" font-size="9" font-weight="700">SL</text><text x="664" y="68" text-anchor="end" fill="#5f6b7a">▾</text>
-    <rect x="452" y="80" width="218" height="24" rx="5" fill="#f8f9fa" stroke="#e9ecef"/>
-    <text x="460" y="96">椅座</text><rect x="560" y="85" width="34" height="14" rx="3" fill="#2b8a5e"/><text x="577" y="96" fill="#fff" text-anchor="middle" font-size="9" font-weight="700">OB</text><text x="664" y="96" text-anchor="end" fill="#5f6b7a">▾</text>
-    <rect x="452" y="108" width="218" height="24" rx="5" fill="#f8f9fa" stroke="#e9ecef"/>
-    <text x="460" y="124">椅腳 ×4</text><rect x="560" y="113" width="34" height="14" rx="3" fill="#4c5fd5"/><text x="577" y="124" fill="#fff" text-anchor="middle" font-size="9" font-weight="700">M</text><text x="664" y="124" text-anchor="end" fill="#5f6b7a">▾</text>
-    <!-- detail -->
-    <line x1="452" y1="144" x2="670" y2="144" stroke="#e9ecef"/>
-    <text x="456" y="162" font-weight="700">椅背：萃取方法</text>
-    <text x="456" y="182">SL</text><rect x="482" y="173" width="150" height="10" rx="3" fill="#f1f3f5"/><rect x="482" y="173" width="104" height="10" rx="3" fill="#e8590c"/><text x="664" y="182" text-anchor="end">0.69</text>
-    <text x="456" y="200">OB</text><rect x="482" y="191" width="150" height="10" rx="3" fill="#f1f3f5"/><rect x="482" y="191" width="30" height="10" rx="3" fill="#2b8a5e"/><text x="664" y="200" text-anchor="end">0.20</text>
-    <text x="456" y="218">CA</text><rect x="482" y="209" width="150" height="10" rx="3" fill="#f1f3f5"/><rect x="482" y="209" width="12" height="10" rx="3" fill="#9c36b5"/><text x="664" y="218" text-anchor="end">0.08</text>
-    <text x="456" y="236">M</text><rect x="482" y="227" width="150" height="10" rx="3" fill="#f1f3f5"/><rect x="482" y="227" width="5" height="10" rx="3" fill="#4c5fd5"/><text x="664" y="236" text-anchor="end">0.03</text>
-    <rect x="452" y="248" width="218" height="38" rx="5" fill="#e8f2fc"/>
-    <text x="460" y="263" font-size="9" fill="#1971c2">ⓘ 依你過去的選擇，類似形狀多用 SL，</text>
-    <text x="460" y="278" font-size="9" fill="#1971c2">已將 SL 排在前面。</text>
-    <!-- buttons -->
-    <rect x="452" y="298" width="104" height="26" rx="5" fill="#fff" stroke="#4c5fd5"/><text x="504" y="315" text-anchor="middle" fill="#4c5fd5">重新萃取</text>
-    <rect x="566" y="298" width="104" height="26" rx="5" fill="#4c5fd5"/><text x="618" y="315" text-anchor="middle" fill="#fff" font-weight="700">輸出新 mesh</text>
-    <text x="456" y="342" font-size="9" fill="#5f6b7a">Tab：切換方法　Esc：取消拖曳</text>
+  <!-- callouts left -->
+  <g font-size="9.8" fill="#495057">
+    <text x="16" y="62">聚焦中的 part（椅背）</text>
+    <text x="16" y="76" fill="#868e96">骨架加粗、顯示控制點</text>
+    <line x1="132" y1="68" x2="240" y2="90" stroke="#adb5bd"/>
+    <text x="16" y="182">其他 part 的骨架線</text>
+    <text x="16" y="196" fill="#868e96">照常顯示、不顯示控制點</text>
+    <line x1="126" y1="188" x2="200" y2="196" stroke="#adb5bd"/>
+    <text x="16" y="256">所有 mesh 半透明、變淡</text>
+    <line x1="130" y1="252" x2="202" y2="252" stroke="#adb5bd"/>
   </g>
+  <!-- callouts right -->
+  <g font-size="9.8" fill="#495057">
+    <text x="488" y="34">點選的線段：兩端控制點</text>
+    <text x="488" y="48" fill="#868e96">一起動，Gumball 在中點</text>
+    <line x1="486" y1="40" x2="420" y2="48" stroke="#adb5bd"/>
+    <text x="488" y="102">第 1 種骨架，共 3 種</text>
+    <text x="488" y="116" fill="#868e96">按 ↑↓ 切換</text>
+    <line x1="486" y1="105" x2="480" y2="105" stroke="#adb5bd"/>
+    <text x="488" y="246">滑鼠移到的 part：高亮</text>
+    <text x="488" y="260" fill="#868e96">點一下即聚焦</text>
+    <line x1="486" y1="250" x2="456" y2="250" stroke="#adb5bd"/>
+  </g>
+  <!-- command line -->
+  <rect x="4" y="344" width="672" height="32" rx="6" fill="#f1f3f5" stroke="#adb5bd"/>
+  <text x="16" y="365" font-size="10.5" fill="#1f2933">指令：骨架編輯：點選部件、線條或控制點　↑↓ 換骨架　（<tspan fill="#1971c2" text-decoration="underline">Bake</tspan>　<tspan fill="#1971c2" text-decoration="underline">離開</tspan>）</text>
 </svg>
-<figcaption><b>圖 3</b>　介面示意。左：視圖中依方法上色的骨架線與 Gumball；右：部件面板（方法、分數、推薦原因、操作）。實際外觀以開發結果為準。</figcaption>
+<figcaption><b>圖 3</b>　介面示意。所有 part 的骨架線同時顯示；聚焦中的 part 加粗並顯示控制點；點選線段後出現 Gumball。下方指令列的「Bake」「離開」可以直接點。實際外觀以開發結果為準。</figcaption>
 </figure>
 
-<h3>4.1 指令</h3>
-<table class="keep">
-  <tr><th style="width:22%">指令</th><th>功能</th></tr>
-  <tr><td><code>MPD_Extract</code></td><td>對選取的 mesh 部件執行分類與萃取，顯示骨架線；已處理過的部件會詢問是否重新萃取</td></tr>
-  <tr><td><code>MPD_Edit</code></td><td>進入編輯模式：點選控制點出現 Gumball，拖曳時即時預覽；Enter 結束、Esc 取消目前拖曳</td></tr>
-  <tr><td><code>MPD_Switch</code></td><td>切換選取部件的萃取方法（也可以在面板下拉選單操作）</td></tr>
-  <tr><td><code>MPD_Bake</code></td><td>把目前的變形結果輸出成新的 mesh 物件，放到新圖層；原物件保留並隱藏</td></tr>
-  <tr><td><code>MPD_Panel</code></td><td>開啟或關閉部件面板</td></tr>
-  <tr><td><code>MPD_ResetPreference</code></td><td>清除偏好紀錄，回到核心層原始推薦</td></tr>
+<h3>4.1 操作一覽</h3>
+<table>
+  <tr><th style="width:38%">操作</th><th>結果</th></tr>
+  <tr><td>框選整件家具的 parts → 執行主指令（工具列一個按鈕）</td><td>每個 part 陸續出現預設骨架；所有 mesh 半透明、變淡；非 mesh 物件自動略過</td></tr>
+  <tr><td>滑鼠移到 part 或骨架線上</td><td>高亮，表示可以點</td></tr>
+  <tr><td>點 part 的 mesh 或骨架線</td><td>聚焦這個 part（同一時間只有一個）；其他 part 的骨架線照常顯示</td></tr>
+  <tr><td><b>↓／↑</b></td><td>聚焦中的 part 換下一種／上一種骨架（循環）</td></tr>
+  <tr><td>點控制點、骨架線段、盒子的面（見 4.2）</td><td>選到對應的控制點，出現 Gumball</td></tr>
+  <tr><td>拖 Gumball</td><td>mesh 即時變形；放開後替換成正式結果</td></tr>
+  <tr><td><b>Ctrl+Z</b></td><td>復原上一次拖曳（每次放開滑鼠＝一步）</td></tr>
+  <tr><td><b>Esc</b></td><td>拖曳中＝取消這次拖曳；沒在拖曳＝離開（不 Bake，編輯狀態保存在檔案中）</td></tr>
+  <tr><td><b>Enter</b> 或點指令列 <code>Bake</code></td><td>開啟 Bake 設定視窗</td></tr>
+  <tr><td><b>Shift+Enter</b></td><td>用上次的 Bake 設定直接輸出，不開視窗</td></tr>
 </table>
 
-<h3>4.2 視覺規則</h3>
+<h3>4.2 點選判定</h3>
+<table class="keep">
+  <tr><th style="width:26%">點擊對象</th><th style="width:40%">選到</th><th>Gumball 位置</th></tr>
+  <tr><td>控制點</td><td>這一個點</td><td>點上</td></tr>
+  <tr><td>骨架線段</td><td>這段線兩側的控制點，整段一起動</td><td>線段中點</td></tr>
+  <tr><td>盒子骨架的面</td><td>這一面的 4 個角（依核心層規定的角點順序推得）</td><td>面中心</td></tr>
+  <tr><td>雙擊骨架線</td><td>這個 part 的所有控制點</td><td>骨架中心</td></tr>
+</table>
+<ul>
+  <li><b>Shift</b> 加選、<b>Ctrl</b> 減選、框選多個點；<b>可以跨 part</b>，例如 Shift 點選 4 根椅腳的底面一起往下拉。點其他 part 的線條時，聚焦也跟著換過去。</li>
+  <li>點選容差以螢幕像素計（例如 6 px）；滑鼠移上去先高亮，讓使用者確認會點到哪一段。</li>
+  <li>Gumball 本身可以鎖軸、輸入數值；控制點可以用 Rhino 物件鎖點吸附到其他 part 的骨架點，方便對齊接合處。</li>
+</ul>
+
+<h3>4.3 ↑↓ 切換骨架的規則</h3>
+<table class="keep">
+  <tr><th style="width:26%">項目</th><th>規則</th></tr>
+  <tr><td>順序</td><td>核心層 <code>Ranking.order</code>，再經偏好學習調整；<b>第一個就是預設</b>；到最後一個再按 ↓ 回到第一個</td></tr>
+  <tr><td>失敗的骨架</td><td>自動從循環中跳過，使用者看不到失敗的選項</td></tr>
+  <tr><td>還沒拖過的 part</td><td>只在同一形狀的候選骨架之間換顯示（已快取），按幾次都不會改變形狀</td></tr>
+  <tr><td>拖過之後</td><td>形狀已改變；按 ↓ 時以<b>變形後的 mesh</b> 重新產生一組候選骨架，從推薦的第一個開始</td></tr>
+  <tr><td>預先計算</td><td>part 被聚焦時，背景把其他較快的骨架算好並預先綁定；較慢的骨架（CA）先用預覽品質顯示，再換成完整品質</td></tr>
+  <tr><td>尚未算好時</td><td>part 顯示「計算中」，算好自動顯示；可以繼續按 ↓ 跳過</td></tr>
+</table>
+
+<h3>4.4 視覺規則</h3>
 <table class="keep">
   <tr><th style="width:22%">項目</th><th>規則</th></tr>
-  <tr><td>方法配色</td><td><span class="chip" style="background:var(--mM)">M</span> 靛藍　<span class="chip" style="background:var(--mOB)">OB</span> 綠　<span class="chip" style="background:var(--mSL)">SL</span> 橘　<span class="chip" style="background:var(--mCA)">CA</span> 紫；面板、視圖、圖例一致</td></tr>
-  <tr><td>控制點</td><td>實心圓點，大小隨視圖縮放保持固定螢幕尺寸；滑鼠移上去放大高亮；選取時加黃色外框</td></tr>
-  <tr><td>預覽</td><td>拖曳中以半透明顯示新形狀；放開後換成正式結果</td></tr>
-  <tr><td>處理中</td><td>部件以虛線外框表示「分析中」，面板顯示進度條，可以取消</td></tr>
-  <tr><td>錯誤</td><td>部件標紅色，面板顯示原因和建議（例如「此部件不封閉，CA 無法使用，請改選其他方法」）</td></tr>
+  <tr><td>骨架顏色</td><td>全部同一個顏色，不依方法區分；聚焦中的 part 加粗加深</td></tr>
+  <tr><td>半透明 mesh</td><td>編輯期間暫時隱藏原物件，由 Conduit 畫半透明 mesh；<b>不修改物件屬性</b>，離開或 Bake 後恢復原狀</td></tr>
+  <tr><td>控制點</td><td>只在聚焦中的 part 顯示；固定螢幕尺寸；滑鼠移上去放大；選取時加黃色外框</td></tr>
+  <tr><td>位置指示</td><td>聚焦中的 part 旁顯示 ●○○（第幾種骨架、共幾種）；指令列選項可關閉</td></tr>
+  <tr><td>拖曳中</td><td>mesh 即時變形，原形以淡灰線框顯示</td></tr>
+  <tr><td>計算中／錯誤／警告</td><td>虛線轉動／外框紅色／外框橘色；指令列一行說明，不跳對話框</td></tr>
+</table>
+
+<h3>4.5 Bake 設定視窗</h3>
+<p>參考 Grasshopper 的 Bake 屬性對話框，由使用者自己挑圖層、決定要不要群組。這是整個流程中<b>唯一的對話框</b>。</p>
+<figure>
+<svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
+  <rect x="60" y="4" width="560" height="322" rx="8" fill="#fff" stroke="#868e96"/>
+  <rect x="60" y="4" width="560" height="26" rx="8" fill="#e9ecef"/>
+  <text x="74" y="22" font-size="11.5" font-weight="700">Bake 設定</text>
+  <text x="606" y="22" font-size="12" fill="#868e96" text-anchor="end">✕</text>
+  <g font-size="10.2" fill="#1f2933">
+    <!-- left column -->
+    <text x="78" y="54" font-weight="700" fill="#4c5fd5">輸出內容</text>
+    <rect x="80" y="62" width="10" height="10" rx="2" fill="#4c5fd5"/><path d="M82,67 l2.5,2.5 l4,-5" stroke="#fff" stroke-width="1.5" fill="none"/><text x="96" y="71">變形後的 mesh</text>
+    <rect x="80" y="80" width="10" height="10" rx="2" fill="#fff" stroke="#868e96"/><text x="96" y="89">骨架線（轉成 Rhino 曲線）</text>
+
+    <text x="78" y="116" font-weight="700" fill="#4c5fd5">輸出範圍</text>
+    <circle cx="85" cy="129" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="85" cy="129" r="2.6" fill="#4c5fd5"/><text x="96" y="133">有修改過的 parts</text>
+    <circle cx="205" cy="129" r="5" fill="#fff" stroke="#868e96"/><text x="216" y="133">全部 parts</text>
+
+    <text x="78" y="160" font-weight="700" fill="#4c5fd5">圖層</text>
+    <circle cx="85" cy="173" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="85" cy="173" r="2.6" fill="#4c5fd5"/><text x="96" y="177">指定圖層</text>
+    <rect x="150" y="164" width="130" height="18" rx="3" fill="#fff" stroke="#adb5bd"/><text x="156" y="177">Chair::Edited</text><text x="274" y="177" text-anchor="end" fill="#868e96">▾</text>
+    <rect x="286" y="164" width="40" height="18" rx="3" fill="#f1f3f5" stroke="#adb5bd"/><text x="306" y="177" text-anchor="middle">新增…</text>
+    <circle cx="85" cy="195" r="5" fill="#fff" stroke="#868e96"/><text x="96" y="199">沿用各 part 原本的圖層</text>
+    <circle cx="85" cy="217" r="5" fill="#fff" stroke="#868e96"/><text x="96" y="221">原圖層下建立子圖層</text>
+    <rect x="200" y="208" width="70" height="18" rx="3" fill="#fff" stroke="#adb5bd"/><text x="206" y="221">edited</text>
+
+    <text x="78" y="250" font-weight="700" fill="#4c5fd5">原始 mesh</text>
+    <circle cx="85" cy="263" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="85" cy="263" r="2.6" fill="#4c5fd5"/><text x="96" y="267">保留並隱藏</text>
+    <circle cx="185" cy="263" r="5" fill="#fff" stroke="#868e96"/><text x="196" y="267">保留顯示</text>
+
+    <!-- divider -->
+    <line x1="340" y1="42" x2="340" y2="280" stroke="#e9ecef"/>
+
+    <!-- right column -->
+    <text x="356" y="54" font-weight="700" fill="#4c5fd5">群組</text>
+    <circle cx="363" cy="67" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="363" cy="67" r="2.6" fill="#4c5fd5"/><text x="374" y="71">全部組成一個群組</text>
+    <rect x="474" y="58" width="128" height="18" rx="3" fill="#fff" stroke="#adb5bd"/><text x="480" y="71">Chair_edited</text>
+    <circle cx="363" cy="89" r="5" fill="#fff" stroke="#868e96"/><text x="374" y="93">沿用原本的群組關係</text>
+    <circle cx="363" cy="111" r="5" fill="#fff" stroke="#868e96"/><text x="374" y="115">不群組</text>
+
+    <text x="356" y="142" font-weight="700" fill="#4c5fd5">物件屬性</text>
+    <text x="358" y="160">名稱：原名稱 ＋</text>
+    <rect x="446" y="150" width="70" height="18" rx="3" fill="#fff" stroke="#adb5bd"/><text x="452" y="163">_edited</text>
+    <text x="358" y="185">顏色／材質：</text>
+    <circle cx="431" cy="181" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="431" cy="181" r="2.6" fill="#4c5fd5"/><text x="442" y="185">沿用原物件</text>
+    <circle cx="515" cy="181" r="5" fill="#fff" stroke="#868e96"/><text x="526" y="185">依圖層</text>
+
+    <text x="356" y="214" font-weight="700" fill="#4c5fd5">再次 Bake 同一件家具時</text>
+    <circle cx="363" cy="227" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="363" cy="227" r="2.6" fill="#4c5fd5"/><text x="374" y="231">取代上次的輸出</text>
+    <circle cx="473" cy="227" r="5" fill="#fff" stroke="#868e96"/><text x="484" y="231">另存一份</text>
+
+    <text x="356" y="258" font-weight="700" fill="#4c5fd5">Bake 之後</text>
+    <circle cx="363" cy="271" r="5" fill="#fff" stroke="#4c5fd5"/><circle cx="363" cy="271" r="2.6" fill="#4c5fd5"/><text x="374" y="275">結束編輯</text>
+    <circle cx="453" cy="271" r="5" fill="#fff" stroke="#868e96"/><text x="464" y="275">繼續編輯</text>
+
+    <!-- footer -->
+    <line x1="60" y1="288" x2="620" y2="288" stroke="#e9ecef"/>
+    <rect x="80" y="301" width="10" height="10" rx="2" fill="#4c5fd5"/><path d="M82,306 l2.5,2.5 l4,-5" stroke="#fff" stroke-width="1.5" fill="none"/><text x="96" y="310">記住這次設定</text>
+    <rect x="456" y="297" width="70" height="22" rx="4" fill="#fff" stroke="#adb5bd"/><text x="491" y="312" text-anchor="middle">取消</text>
+    <rect x="534" y="297" width="70" height="22" rx="4" fill="#4c5fd5"/><text x="569" y="312" text-anchor="middle" fill="#fff" font-weight="700">Bake</text>
+  </g>
+</svg>
+<figcaption><b>圖 4</b>　Bake 設定視窗示意。預設值：只輸出改過的 parts、指定圖層、全部組成一個群組、原始 mesh 保留並隱藏、再次 Bake 時取代上次的輸出。</figcaption>
+</figure>
+<table class="keep">
+  <tr><th style="width:22%">項目</th><th>規則</th></tr>
+  <tr><td>圖層清單</td><td>列出文件中現有的圖層（含子圖層樹狀），可以直接新增圖層</td></tr>
+  <tr><td>骨架線</td><td>選擇輸出時放在 mesh 圖層的子圖層 <code>…::skeleton</code>，加入同一群組</td></tr>
+  <tr><td>原始 mesh</td><td>只提供「保留」，不提供刪除，避免無法回頭</td></tr>
+  <tr><td>Undo</td><td>整次 Bake 是一個 Undo 步驟</td></tr>
+  <tr><td>記住設定</td><td>存在文件中；下次 Bake 預設帶出；Shift+Enter 直接套用</td></tr>
+  <tr><td>沒有骨架的 part</td><td>所有骨架都失敗的 part 照原樣處理（勾選「全部 parts」時複製原 mesh）</td></tr>
+</table>
+
+<h3>4.6 指令</h3>
+<table class="keep">
+  <tr><th style="width:26%">指令</th><th>功能</th></tr>
+  <tr><td>主指令（名稱待定，例如 <code>MPD</code>）</td><td>整個流程只有這一個指令：框選 → 骨架編輯 → Bake／離開。指令列選項：<code>Bake</code>、<code>離開</code>、<code>位置指示</code>（開／關）、<code>顯示方法名稱</code>（研究用，預設關閉）</td></tr>
+  <tr><td><code>MPD_ResetPreference</code></td><td>清除偏好紀錄，回到核心層原始順序（平常用不到）</td></tr>
 </table>
 
 <!-- ================================ 5 ================================ -->
@@ -353,7 +470,7 @@
     <rect x="300" y="40" width="96" height="40" rx="20" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.8"/><text x="348" y="65" fill="#4c5fd5">就緒</text>
     <rect x="470" y="40" width="96" height="40" rx="20" fill="#e8f2fc" stroke="#1971c2"/><text x="518" y="65">拖曳中</text>
     <rect x="470" y="150" width="96" height="40" rx="20" fill="#e9f6ef" stroke="#2b8a5e"/><text x="518" y="175">提交中</text>
-    <rect x="300" y="180" width="96" height="40" rx="20" fill="#f1f3f5" stroke="#495057"/><text x="348" y="205">已輸出</text>
+    <rect x="300" y="180" width="96" height="40" rx="20" fill="#f1f3f5" stroke="#495057"/><text x="348" y="205">已 Bake</text>
     <rect x="150" y="170" width="96" height="40" rx="20" fill="#fff5f5" stroke="#c92a2a"/><text x="198" y="195" fill="#c92a2a">錯誤</text>
   </g>
   <g stroke="#5f6b7a" stroke-width="1.4" fill="none" marker-end="url(#s)">
@@ -366,22 +483,24 @@
     <line x1="348" y1="80" x2="348" y2="178"/>
     <line x1="198" y1="80" x2="198" y2="168"/>
     <path d="M246,186 C290,186 318,120 326,82"/>
-    <path d="M320,40 C300,6 230,6 210,38"/>
+    <path d="M306,42 C290,6 230,6 210,38"/>
+    <path d="M346,40 C346,14 384,14 384,38"/>
   </g>
   <g font-size="9.5" fill="#5f6b7a">
-    <text x="108" y="52">框選、執行</text>
+    <text x="112" y="52">框選</text>
     <text x="256" y="52">完成</text>
-    <text x="404" y="45">按下控制點</text>
+    <text x="404" y="45">按下線條／點</text>
     <text x="410" y="84">Esc 取消</text>
     <text x="524" y="118">放開滑鼠</text>
     <text x="402" y="190">取得正式結果</text>
-    <text x="354" y="134">輸出</text>
-    <text x="204" y="128">失敗</text>
-    <text x="150" y="228">改選方法或重試</text>
-    <text x="228" y="14">切換方法（重新萃取）</text>
+    <text x="354" y="134">Bake</text>
+    <text x="204" y="128">全部失敗</text>
+    <text x="122" y="228">↑↓ 換其他骨架或重試</text>
+    <text x="250" y="12" text-anchor="middle">↑↓ 換骨架（拖過之後重新萃取）</text>
+    <text x="398" y="18">↑↓（未拖過：換快取）</text>
   </g>
 </svg>
-<figcaption><b>圖 4</b>　每個部件獨立的狀態機。錯誤狀態不會自動換方法，由使用者決定。</figcaption>
+<figcaption><b>圖 5</b>　每個部件獨立的狀態機。未拖曳過時按 ↑↓ 只切換快取中的候選骨架；拖曳過之後按 ↑↓ 才以變形後的 mesh 重新萃取。錯誤狀態不會自動換方法。</figcaption>
 </figure>
 
 <h3>5.2 執行緒分工</h3>
@@ -393,12 +512,12 @@
   <rect x="6" y="120" width="668" height="60" rx="8" fill="#e9f6ef" stroke="#b5dfc8"/>
   <text x="16" y="138" font-size="11" font-weight="700" fill="#2b8a5e">背景執行緒</text>
   <g font-size="10" text-anchor="middle">
-    <rect x="20" y="46" width="88" height="26" rx="5" fill="#fff" stroke="#4c5fd5"/><text x="64" y="63">指令／按鈕</text>
+    <rect x="20" y="46" width="88" height="26" rx="5" fill="#fff" stroke="#4c5fd5"/><text x="64" y="63">框選／聚焦</text>
     <rect x="130" y="146" width="150" height="26" rx="5" fill="#fff" stroke="#2b8a5e"/><text x="205" y="163">rank → extract → bind</text>
-    <rect x="300" y="46" width="96" height="26" rx="5" fill="#fff" stroke="#4c5fd5"/><text x="348" y="63">顯示骨架線</text>
+    <rect x="300" y="46" width="96" height="26" rx="5" fill="#fff" stroke="#4c5fd5"/><text x="348" y="63">顯示／↑↓ 切換</text>
     <rect x="414" y="46" width="118" height="26" rx="5" fill="#fff" stroke="#4c5fd5"/><text x="473" y="63">拖曳：W·ΔC 預覽</text>
     <rect x="460" y="146" width="96" height="26" rx="5" fill="#fff" stroke="#2b8a5e"/><text x="508" y="163">deform</text>
-    <rect x="574" y="46" width="92" height="26" rx="5" fill="#fff" stroke="#4c5fd5"/><text x="620" y="63">寫入＋Undo</text>
+    <rect x="574" y="46" width="92" height="26" rx="5" fill="#fff" stroke="#4c5fd5"/><text x="620" y="63">更新＋Undo</text>
   </g>
   <g stroke="#1f2933" stroke-width="1.3" fill="none" marker-end="url(#t)">
     <path d="M108,59 C130,59 140,110 160,144"/>
@@ -408,12 +527,12 @@
     <path d="M556,159 C590,159 610,110 618,74"/>
   </g>
   <g font-size="9" fill="#5f6b7a">
-    <text x="150" y="104">派發工作</text>
+    <text x="150" y="104">派發工作（含預先計算）</text>
     <text x="316" y="104" text-anchor="end">完成後回到 UI</text>
     <text x="540" y="104">放開滑鼠</text>
   </g>
 </svg>
-<figcaption><b>圖 5</b>　耗時的核心層呼叫放在背景執行；拖曳中的預覽只在 UI 執行緒做矩陣運算，不呼叫核心層。所有 Rhino 文件與畫面的修改都回到 UI 執行緒進行。</figcaption>
+<figcaption><b>圖 6</b>　耗時的核心層呼叫放在背景執行；聚焦時的預先計算也在背景。拖曳中的預覽只在 UI 執行緒做矩陣運算，不呼叫核心層。所有 Rhino 文件與畫面的修改都回到 UI 執行緒進行。</figcaption>
 </figure>
 
 <!-- ================================ 6 ================================ -->
@@ -424,15 +543,14 @@
   <defs><marker id="p" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94a3"/></marker></defs>
   <g font-size="11" text-anchor="middle">
     <rect x="6" y="30" width="118" height="56" rx="8" fill="#eef0fd" stroke="#4c5fd5"/><text x="65" y="54" font-weight="700">Gumball 位移</text><text x="65" y="72" font-size="9.5" fill="#5f6b7a">滑鼠移動事件</text>
-    <rect x="144" y="30" width="118" height="56" rx="8" fill="#eef0fd" stroke="#4c5fd5"/><text x="203" y="54" font-weight="700">組成 ΔC</text><text x="203" y="72" font-size="9.5" fill="#5f6b7a">K × 3 位移矩陣</text>
+    <rect x="144" y="30" width="118" height="56" rx="8" fill="#eef0fd" stroke="#4c5fd5"/><text x="203" y="54" font-weight="700">組成 ΔC</text><text x="203" y="72" font-size="9.5" fill="#5f6b7a">各 part 的位移矩陣</text>
     <rect x="282" y="30" width="118" height="56" rx="8" fill="#eef0fd" stroke="#4c5fd5"/><text x="341" y="54" font-weight="700">V₀ + W·ΔC</text><text x="341" y="72" font-size="9.5" fill="#5f6b7a">numpy 稀疏運算</text>
     <rect x="420" y="30" width="118" height="56" rx="8" fill="#fff1e8" stroke="#d9480f"/><text x="479" y="54" font-weight="700">更新預覽 mesh</text><text x="479" y="72" font-size="9.5" fill="#d9480f">需實測的熱點</text>
-    <rect x="558" y="30" width="116" height="56" rx="8" fill="#eef0fd" stroke="#4c5fd5"/><text x="616" y="54" font-weight="700">Conduit 重繪</text><text x="616" y="72" font-size="9.5" fill="#5f6b7a">只畫編輯中的部件</text>
+    <rect x="558" y="30" width="116" height="56" rx="8" fill="#eef0fd" stroke="#4c5fd5"/><text x="616" y="54" font-weight="700">Conduit 重繪</text><text x="616" y="72" font-size="9.5" fill="#5f6b7a">只更新被拖的 part</text>
   </g>
   <g stroke="#8a94a3" stroke-width="1.5" marker-end="url(#p)">
     <line x1="124" y1="58" x2="142" y2="58"/><line x1="262" y1="58" x2="280" y2="58"/><line x1="400" y1="58" x2="418" y2="58"/><line x1="538" y1="58" x2="556" y2="58"/>
   </g>
-  <!-- budget bar -->
   <text x="6" y="118" font-size="10.5" font-weight="700">每格時間預算（60 fps ＝ 16 ms）</text>
   <g font-size="9.5" text-anchor="middle" fill="#fff" font-weight="700">
     <rect x="6" y="128" width="84" height="22" fill="#748ffc"/><text x="48" y="143">輸入 1 ms</text>
@@ -440,18 +558,18 @@
     <rect x="300" y="128" width="210" height="22" fill="#d9480f"/><text x="405" y="143">頂點更新 5 ms</text>
     <rect x="510" y="128" width="164" height="22" fill="#364fc7"/><text x="592" y="143">繪製 4 ms</text>
   </g>
-  <text x="6" y="170" font-size="9.5" fill="#5f6b7a">以上為規劃用的預算分配，不是實測值；第 1 階段以實際大小的部件量測後調整。</text>
+  <text x="6" y="170" font-size="9.5" fill="#5f6b7a">以上為規劃用的預算分配，不是實測值；P1 以實際大小的部件量測後調整。</text>
 </svg>
-<figcaption><b>圖 6</b>　拖曳預覽的處理流程與時間預算。</figcaption>
+<figcaption><b>圖 7</b>　拖曳預覽的處理流程與時間預算。跨 part 多選時，每個被拖的 part 各自套用自己的預覽權重。</figcaption>
 </figure>
 
 <table class="keep">
   <tr><th style="width:26%">策略</th><th>說明</th></tr>
-  <tr><td>只處理編輯中的部件</td><td>其他部件維持靜態顯示，不重算</td></tr>
+  <tr><td>只更新被拖的 part</td><td>其他 part 的半透明 mesh 與骨架線維持靜態顯示，不重算</td></tr>
   <tr><td>頂點快速寫回</td><td>numpy 陣列寫回 Rhino Mesh 是主要風險。若逐點寫回太慢，改用整批記憶體複製；仍不足時，以 C# 輔助元件處理（只搬資料）</td></tr>
   <tr><td>法向量降頻</td><td>拖曳中每隔數格才重算法向量，放開後完整重算</td></tr>
   <tr><td>大型 mesh 備案</td><td>頂點數超過門檻時，預覽改用減面後的 mesh；放開後以完整 mesh 計算正式結果</td></tr>
-  <tr><td>放開滑鼠</td><td>在背景呼叫 <code>deform</code>；完成前保留預覽畫面，完成後替換並建立 Undo</td></tr>
+  <tr><td>放開滑鼠</td><td>在背景呼叫 <code>deform</code>；完成前保留預覽畫面，完成後替換並建立 Undo；與預覽差很多時外框閃一下提示</td></tr>
 </table>
 
 <!-- ================================ 7 ================================ -->
@@ -460,11 +578,11 @@
 <svg viewBox="0 0 680 160" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
   <defs><marker id="q" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a94a3"/></marker></defs>
   <g font-size="11" text-anchor="middle">
-    <rect x="6" y="20" width="130" height="50" rx="8" fill="#e9f6ef" stroke="#2b8a5e"/><text x="71" y="42" font-weight="700">核心層 Ranking</text><text x="71" y="59" font-size="9.5" fill="#5f6b7a">四個方法的分數</text>
+    <rect x="6" y="20" width="130" height="50" rx="8" fill="#e9f6ef" stroke="#2b8a5e"/><text x="71" y="42" font-weight="700">核心層 Ranking</text><text x="71" y="59" font-size="9.5" fill="#5f6b7a">四個方法的分數與順序</text>
     <rect x="186" y="20" width="160" height="50" rx="8" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/><text x="266" y="42" font-weight="700">偏好調整</text><text x="266" y="59" font-size="9.5" fill="#5f6b7a">類別偏好 × 相似形狀</text>
-    <rect x="396" y="20" width="130" height="50" rx="8" fill="#eef0fd" stroke="#4c5fd5"/><text x="461" y="42" font-weight="700">面板顯示順序</text><text x="461" y="59" font-size="9.5" fill="#5f6b7a">附推薦原因</text>
-    <rect x="566" y="20" width="108" height="50" rx="8" fill="#f5f7fa" stroke="#8a94a3"/><text x="620" y="42" font-weight="700">使用者選擇</text><text x="620" y="59" font-size="9.5" fill="#5f6b7a">接受或改選</text>
-    <rect x="266" y="104" width="200" height="44" rx="8" fill="#fff" stroke="#4c5fd5" stroke-dasharray="5 3"/><text x="366" y="124" font-weight="700">偏好紀錄（本機）</text><text x="366" y="140" font-size="9.5" fill="#5f6b7a">特徵、推薦、最後採用的方法</text>
+    <rect x="396" y="20" width="130" height="50" rx="8" fill="#eef0fd" stroke="#4c5fd5"/><text x="461" y="42" font-weight="700">↑↓ 循環順序</text><text x="461" y="59" font-size="9.5" fill="#5f6b7a">第一個＝預設骨架</text>
+    <rect x="566" y="20" width="108" height="50" rx="8" fill="#f5f7fa" stroke="#8a94a3"/><text x="620" y="42" font-weight="700">開始拖曳</text><text x="620" y="59" font-size="9.5" fill="#5f6b7a">實際使用的骨架</text>
+    <rect x="266" y="104" width="200" height="44" rx="8" fill="#fff" stroke="#4c5fd5" stroke-dasharray="5 3"/><text x="366" y="124" font-weight="700">偏好紀錄（本機）</text><text x="366" y="140" font-size="9.5" fill="#5f6b7a">特徵、預設、實際使用的方法</text>
   </g>
   <g stroke="#8a94a3" stroke-width="1.5" fill="none" marker-end="url(#q)">
     <line x1="136" y1="45" x2="184" y2="45"/><line x1="346" y1="45" x2="394" y2="45"/><line x1="526" y1="45" x2="564" y2="45"/>
@@ -472,14 +590,15 @@
     <path d="M266,126 C220,126 250,90 260,72"/>
   </g>
 </svg>
-<figcaption><b>圖 7</b>　偏好學習只改變「排序與預設」，不修改核心層的分類模型。</figcaption>
+<figcaption><b>圖 8</b>　偏好學習只改變「循環順序與預設骨架」，不修改核心層的分類模型，介面上也不顯示任何訊息。</figcaption>
 </figure>
 <ul>
-  <li><b>紀錄內容</b>：部件特徵（Ranking 附帶的特徵向量）、核心層推薦、最後採用的方法、是否手動改選、時間；存在使用者電腦本機，不上傳。</li>
-  <li><b>類別偏好</b>：統計「推薦 X 但改成 Y」的次數，平滑後轉成每個方法的加權。</li>
-  <li><b>相似形狀</b>：在紀錄中找特徵最接近的幾個部件，若多數被改成同一方法，就提高該方法的排名。</li>
-  <li><b>調整後分數</b> ＝ 核心分數 × 類別偏好權重 × 相似形狀權重，再正規化。</li>
-  <li><b>透明與可控</b>：面板說明調整原因；使用者手動選擇永遠優先；可用 <code>MPD_ResetPreference</code> 清除。</li>
+  <li><b>訊號</b>：使用者<b>開始拖曳時</b>使用的是哪種骨架；只是按 ↑↓ 看過的不算。</li>
+  <li><b>紀錄內容</b>：部件特徵（Ranking 附帶的特徵向量）、預設骨架、實際使用的方法、時間；存在使用者電腦本機，不上傳。</li>
+  <li><b>類別偏好</b>：統計「預設 X 但改用 Y」的次數，平滑後轉成每個方法的加權。</li>
+  <li><b>相似形狀</b>：在紀錄中找特徵最接近的幾個部件，若多數改用同一方法，就把它排前面。</li>
+  <li><b>調整後分數</b> ＝ 核心分數 × 類別偏好權重 × 相似形狀權重，再正規化，決定循環順序。</li>
+  <li><b>不打擾</b>：介面上不顯示任何說明，使用者只會感覺「預設越來越準」；偏好只影響下一次萃取，不改動已存在的結果；可用 <code>MPD_ResetPreference</code> 清除。</li>
 </ul>
 
 <!-- ================================ 8 ================================ -->
@@ -487,21 +606,19 @@
 
 <figure>
 <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
-  <!-- header -->
   <g font-size="9" text-anchor="middle" fill="#5f6b7a">
     <text x="220" y="16">W1</text><text x="250" y="16">W2</text><text x="280" y="16">W3</text><text x="310" y="16">W4</text><text x="340" y="16">W5</text>
     <text x="370" y="16">W6</text><text x="400" y="16">W7</text><text x="430" y="16">W8</text><text x="460" y="16">W9</text><text x="490" y="16">W10</text>
     <text x="520" y="16">W11</text><text x="550" y="16">W12</text><text x="580" y="16">W13</text><text x="610" y="16">W14</text><text x="640" y="16">W15</text>
   </g>
   <g stroke="#eef0f3"><line x1="205" y1="22" x2="205" y2="262"/><line x1="235" y1="22" x2="235" y2="262"/><line x1="265" y1="22" x2="265" y2="262"/><line x1="295" y1="22" x2="295" y2="262"/><line x1="325" y1="22" x2="325" y2="262"/><line x1="355" y1="22" x2="355" y2="262"/><line x1="385" y1="22" x2="385" y2="262"/><line x1="415" y1="22" x2="415" y2="262"/><line x1="445" y1="22" x2="445" y2="262"/><line x1="475" y1="22" x2="475" y2="262"/><line x1="505" y1="22" x2="505" y2="262"/><line x1="535" y1="22" x2="535" y2="262"/><line x1="565" y1="22" x2="565" y2="262"/><line x1="595" y1="22" x2="595" y2="262"/><line x1="625" y1="22" x2="625" y2="262"/><line x1="655" y1="22" x2="655" y2="262"/></g>
-  <!-- rows -->
   <g font-size="10.5">
     <text x="6" y="42">P0 環境建置</text>
     <text x="6" y="70">P1 技術驗證</text>
     <text x="6" y="98">P2 替身核心與轉接器</text>
-    <text x="6" y="126">P3 主要功能</text>
-    <text x="6" y="154">P4 介面打磨與存檔</text>
-    <text x="6" y="182">P5 偏好學習</text>
+    <text x="6" y="126">P3 主要互動</text>
+    <text x="6" y="154">P4 Bake 視窗與存檔</text>
+    <text x="6" y="182">P5 偏好學習與打磨</text>
     <text x="6" y="210">P6 正式核心整合與驗收</text>
     <text x="6" y="238">P7 打包與使用者測試</text>
   </g>
@@ -515,69 +632,73 @@
     <rect x="567" y="198" width="56" height="16" rx="3" fill="#2b8a5e"/>
     <rect x="627" y="226" width="26" height="16" rx="3" fill="#748ffc"/>
   </g>
-  <!-- milestones -->
   <g font-size="9.5" font-weight="700">
     <path d="M295,262 l6,8 l-6,8 l-6,-8 z" fill="#f08c00"/><text x="295" y="292" text-anchor="middle" fill="#f08c00">M1</text>
     <path d="M445,262 l6,8 l-6,8 l-6,-8 z" fill="#f08c00"/><text x="445" y="292" text-anchor="middle" fill="#f08c00">M2</text>
     <path d="M625,262 l6,8 l-6,8 l-6,-8 z" fill="#f08c00"/><text x="625" y="292" text-anchor="middle" fill="#f08c00">M3</text>
     <path d="M655,262 l6,8 l-6,8 l-6,-8 z" fill="#f08c00"/><text x="662" y="292" text-anchor="middle" fill="#f08c00">M4</text>
   </g>
-  <!-- core delivery -->
   <line x1="565" y1="22" x2="565" y2="262" stroke="#2b8a5e" stroke-width="1.6" stroke-dasharray="5 3"/>
   <rect x="470" y="244" width="92" height="16" rx="3" fill="#e9f6ef" stroke="#2b8a5e"/>
   <text x="516" y="256" font-size="9" text-anchor="middle" fill="#2b8a5e" font-weight="700">核心層一次交付</text>
 </svg>
-<figcaption><b>圖 8</b>　預估時程（以週計）。綠色虛線為需要核心層完成一次交付的時間點；P0～P5 不依賴正式核心，以替身核心進行。</figcaption>
+<figcaption><b>圖 9</b>　預估時程（以週計）。綠色虛線為需要核心層完成一次交付的時間點；P0～P5 不依賴正式核心，以替身核心進行。</figcaption>
 </figure>
 
-<table class="keep">
-  <tr><th style="width:24%">階段</th><th style="width:8%">週數</th><th>工作內容</th><th style="width:22%">完成標準</th></tr>
-  <tr><td><b>P0</b> 環境建置</td><td>1</td><td>安裝 Rhino 8、建立 Script Editor 專案與 Git 儲存庫；做一個最小外掛並成功打包成 Yak、在另一台電腦安裝</td><td>最小外掛可安裝並執行指令</td></tr>
-  <tr><td><b>P1</b> 技術驗證</td><td>2</td><td>自訂 Gumball＋Conduit 拖曳原型；numpy 稀疏運算與頂點寫回的速度實測；背景執行緒與 UI 回呼；Python 停靠面板</td><td><b>M1</b>：實際大小部件拖曳預覽 ≥ 30 fps</td></tr>
-  <tr><td><b>P2</b> 替身核心與轉接器</td><td>1</td><td>依 API 規格寫替身核心（例如 OB 用外框、預覽權重用三線性插值）；核心轉接器（Mesh 互轉、版本檢查、錯誤轉換）</td><td>替身核心通過 API 規格的格式檢查</td></tr>
-  <tr><td><b>P3</b> 主要功能</td><td>4</td><td><code>MPD_Extract</code>、面板、方法切換、<code>MPD_Edit</code>（Gumball＋預覽＋提交）、Undo、<code>MPD_Bake</code></td><td><b>M2</b>：以替身核心跑通完整流程</td></tr>
-  <tr><td><b>P4</b> 介面打磨與存檔</td><td>2</td><td>配色、快捷鍵、hover 效果、進度與取消、錯誤提示；存檔後重開可繼續編輯</td><td>存檔重開後狀態一致</td></tr>
-  <tr><td><b>P5</b> 偏好學習</td><td>2</td><td>偏好紀錄、類別偏好與相似形狀加權、推薦原因顯示、重置指令</td><td>改選數次後排序會跟著調整</td></tr>
+<table>
+  <tr><th style="width:22%">階段</th><th style="width:7%">週數</th><th>工作內容</th><th style="width:22%">完成標準</th></tr>
+  <tr><td><b>P0</b> 環境建置</td><td>1</td><td>安裝 Rhino 8、建立 Script Editor 專案與 Git 儲存庫；做一個最小外掛並打包成 Yak、在另一台電腦安裝</td><td>最小外掛可安裝並執行指令</td></tr>
+  <tr><td><b>P1</b> 技術驗證</td><td>2</td><td>① <b>↑↓ 按鍵攔截</b>（指令執行中能否接到、不觸發 Rhino 原功能）；② 自訂 Gumball＋Conduit 拖曳原型；③ numpy 稀疏運算與頂點寫回速度；④ 30 個 part 半透明顯示的效能；⑤ 骨架線點選判定；⑥ 背景執行緒與 UI 回呼</td><td><b>M1</b>：拖曳預覽 ≥ 30 fps；↑↓ 或備案按鍵確定</td></tr>
+  <tr><td><b>P2</b> 替身核心與轉接器</td><td>1</td><td>依 API 規格寫替身核心（例如盒子骨架用外框、預覽權重用三線性插值）；核心轉接器（Mesh 互轉、版本檢查、錯誤轉換）</td><td>替身核心通過 API 規格的格式檢查</td></tr>
+  <tr><td><b>P3</b> 主要互動</td><td>4</td><td>主指令；框選後全部骨架出現；半透明顯示；聚焦；↑↓ 與候選骨架快取、預先計算；點選判定（點／線段／面／雙擊、跨 part 多選）；Gumball＋預覽＋提交；Undo</td><td><b>M2</b>：以替身核心跑通「框選 → 換骨架 → 編輯」</td></tr>
+  <tr><td><b>P4</b> Bake 視窗與存檔</td><td>2</td><td>Bake 設定視窗（圖層樹、群組、屬性、原始 mesh、取代／另存、記住設定、Shift+Enter）；存檔與重開後繼續編輯；離開不 Bake</td><td>Bake 結果的圖層與群組正確；存檔重開後狀態一致</td></tr>
+  <tr><td><b>P5</b> 偏好學習與打磨</td><td>2</td><td>偏好紀錄與循環順序調整、重設指令；高亮與位置指示、錯誤與警告提示、研究用「顯示方法名稱」選項</td><td>使用數次後預設骨架會跟著調整</td></tr>
   <tr><td><b>P6</b> 正式核心整合與驗收</td><td>2</td><td>替換為正式核心；以核心層提供的 golden 資料做整合測試；效能測試；修正對接問題</td><td><b>M3</b>：第 9 節驗收清單全部通過</td></tr>
   <tr><td><b>P7</b> 打包與使用者測試</td><td>1</td><td>正式 Yak 套件、安裝說明、操作示範影片；小規模使用者測試</td><td><b>M4</b>：可安裝的發佈版本</td></tr>
 </table>
-<div class="box warn"><b>依賴：</b>P6 需要核心層在第 12 週結束前完成一次交付。若交付延後，P6、P7 順延，P4、P5 可以延長打磨時間，不會停工。</div>
+<div class="box warn"><b>依賴：</b>P6 需要核心層在第 12 週結束前完成一次交付。若交付延後，P6、P7 順延，P4、P5 可以延長打磨時間，不會停工。<br><b>與 v0.1 相比：</b>取消面板相關工作，新增 Bake 設定視窗與三項技術驗證，總工期維持 15 週。</div>
 
 <!-- ================================ 9 ================================ -->
-<h2 class="pb"><span class="no">9</span>測試與驗收</h2>
+<h2><span class="no">9</span>測試與驗收</h2>
 <table class="keep">
   <tr><th style="width:20%">測試類型</th><th>內容</th></tr>
   <tr><td>轉接器測試</td><td>Rhino Mesh ↔ <code>MeshInput</code> 互轉正確（三角化、索引、座標不旋轉）；錯誤碼都有對應訊息</td></tr>
-  <tr><td>替身核心測試</td><td>用替身核心跑完整流程，驗證介面與狀態機</td></tr>
+  <tr><td>替身核心測試</td><td>用替身核心跑完整流程，驗證互動與狀態機</td></tr>
+  <tr><td>互動測試</td><td>30 個 part 的場景中，點選判定（點、線段、面）的正確率；↑↓ 的循環、跳過失敗、快取與重新萃取的分界</td></tr>
+  <tr><td>Bake 測試</td><td>各種圖層、群組、屬性組合的輸出結果；取代上次輸出；整次 Bake 可一步 Undo</td></tr>
   <tr><td>整合測試</td><td>正式核心交付後，以 golden 資料比對：外掛顯示的控制點、預覽、正式結果與核心層輸出一致</td></tr>
-  <tr><td>效能測試</td><td>固定一組基準場景（不同面數的部件），記錄拖曳 fps、框選到顯示的時間、放開到完成的時間</td></tr>
-  <tr><td>使用者測試</td><td>數位使用者完成「選取 → 編輯 → 輸出」任務，記錄完成時間、改選方法次數與回饋</td></tr>
+  <tr><td>效能測試</td><td>固定一組基準場景（不同面數、不同 part 數），記錄拖曳 fps、框選到全部骨架出現的時間、↑↓ 切換的反應時間、放開到完成的時間</td></tr>
+  <tr><td>使用者測試</td><td>數位使用者完成「框選 → 編輯 → Bake」任務，記錄完成時間、按 ↑↓ 的次數與回饋</td></tr>
 </table>
 
 <h3>9.1 驗收清單</h3>
 <ul class="check">
-  <li>框選多個部件可一次完成分類、萃取與顯示，Rhino 介面不會凍結</li>
-  <li>每個部件都能在面板切換四種方法，顯示各方法分數</li>
-  <li>Gumball 拖曳控制點時即時預覽，實際大小部件 ≥ 30 fps</li>
+  <li>框選整件家具後，所有 part 的骨架一次出現、mesh 變半透明，Rhino 介面不會凍結</li>
+  <li>點選 part 可聚焦；↑↓ 只切換聚焦中的 part，其他 part 的骨架線持續顯示</li>
+  <li>未拖曳過時來回按 ↑↓，形狀不會改變</li>
+  <li>點控制點、骨架線段、盒子的面，都能選到正確的控制點；可以跨 part 多選</li>
+  <li>Gumball 拖曳時即時預覽，實際大小部件 ≥ 30 fps</li>
   <li>放開滑鼠後顯示正式結果，Undo／Redo 正常</li>
-  <li>可輸出新的 mesh 物件，原物件保留</li>
-  <li>存檔重開後可以繼續編輯</li>
-  <li>錯誤情況有清楚提示，不會自動改用其他方法</li>
-  <li>偏好學習會調整排序，可以重置</li>
+  <li>Bake 設定視窗的圖層、群組、屬性選項都正確生效；原始 mesh 保留；整次 Bake 可一步 Undo</li>
+  <li>存檔重開、或離開未 Bake 後，可以繼續編輯</li>
+  <li>失敗的骨架自動跳過；錯誤有清楚提示，不跳對話框，不會自動改用其他方法</li>
+  <li>偏好學習會調整預設骨架，可以重設</li>
   <li>可透過 Yak 套件在新電腦安裝並使用</li>
 </ul>
 
 <!-- ================================ 10 ================================ -->
 <h2><span class="no">10</span>風險與對策</h2>
-<table class="keep">
-  <tr><th style="width:30%">風險</th><th style="width:12%">影響</th><th>對策</th></tr>
+<table>
+  <tr><th style="width:30%">風險</th><th style="width:10%">影響</th><th>對策</th></tr>
+  <tr><td>↑↓ 按鍵接不到，或會觸發 Rhino 原本的功能（指令列歷史）</td><td>高</td><td>P1 第一個驗證項目。備案依序：PageUp／PageDown → Shift＋滑鼠滾輪 → 指令列可點的選項「下一種骨架」</td></tr>
   <tr><td>numpy 頂點寫回 Rhino Mesh 太慢</td><td>高</td><td>P1 優先實測；整批記憶體複製；必要時 C# 輔助元件；大型 mesh 改用減面預覽</td></tr>
-  <tr><td>Python 中自訂 Gumball 或停靠面板不易實作</td><td>中</td><td>P1 驗證；備案為原生點物件＋放開後更新、浮動視窗</td></tr>
-  <tr><td>核心層交付延後</td><td>中</td><td>以替身核心先完成所有介面；P4、P5 可以延長</td></tr>
   <tr><td>核心層與 Rhino 8 的 Python 3.9 不相容</td><td>高</td><td>交付前請核心層以 3.9 測試；P2 起用相同環境執行替身核心</td></tr>
-  <tr><td>相依套件與其他 Rhino 腳本衝突</td><td>低</td><td>固定套件版本；安裝說明列出已知衝突</td></tr>
+  <tr><td>骨架線很細、所有 part 同時顯示時點不準</td><td>中</td><td>以螢幕像素為容差；滑鼠移上去先高亮；必要時優先選聚焦中 part 的線</td></tr>
+  <tr><td>大量 part 同時半透明導致顯示變慢或看不清</td><td>中</td><td>P1 實測；必要時聚焦以外的 part 改用線框</td></tr>
+  <tr><td>Python 中自訂 Gumball 不易實作</td><td>中</td><td>P1 驗證；備案為原生點物件＋放開後更新</td></tr>
+  <tr><td>使用者不知道可以換骨架</td><td>中</td><td>指令列提示一直顯示「↑↓ 換骨架」；位置指示 ●○○ 提醒還有其他骨架</td></tr>
+  <tr><td>核心層交付延後</td><td>中</td><td>以替身核心先完成所有介面；P4、P5 可以延長</td></tr>
   <tr><td>背景執行緒修改 Rhino 文件導致當機</td><td>中</td><td>規定所有文件與畫面修改都回到 UI 執行緒</td></tr>
-  <tr><td>推薦結果常與使用者習慣不符</td><td>低</td><td>方法隨時可切換；偏好學習調整排序</td></tr>
 </table>
 
 <!-- ================================ 11 ================================ -->
@@ -586,24 +707,25 @@
   <tr><th style="width:26%">資源</th><th>說明</th></tr>
   <tr><td>Rhino 8 授權</td><td>開發用 1 組；使用者測試時另依人數評估</td></tr>
   <tr><td>開發電腦</td><td>Windows；不需要獨立顯卡（核心層不依賴 GPU）</td></tr>
-  <tr><td>測試場景</td><td>2～3 件已分割的家具（.3dm），包含四種方法的部件，以及一件高面數的家具</td></tr>
+  <tr><td>測試場景</td><td>2～3 件已分割的家具（.3dm），包含四種方法的部件；一件高面數家具；一件 30 個 part 以上的家具（測點選與顯示效能）</td></tr>
   <tr><td>核心層交付物</td><td>依《核心層 API 介面規格書》一次交付：套件、模型檔、相依清單、golden 資料</td></tr>
   <tr><td>開發工具</td><td>Rhino 8 Script Editor、Git；必要時 Visual Studio（C# 輔助元件）</td></tr>
 </table>
 
 <!-- ================================ 附錄 ================================ -->
 <h2><span class="no">A</span>附錄：與核心層 API 的對應</h2>
-<table class="keep">
-  <tr><th style="width:24%">核心層 API</th><th style="width:30%">外掛層呼叫位置</th><th>時機</th></tr>
+<table>
+  <tr><th style="width:24%">核心層 API</th><th style="width:32%">外掛層呼叫位置</th><th>時機</th></tr>
   <tr><td>F1 <code>get_api_info</code></td><td>核心轉接器</td><td>外掛載入時檢查版本</td></tr>
-  <tr><td>F2 <code>rank_methods</code><br>F7 <code>rank_methods_batch</code></td><td><code>MPD_Extract</code>（背景工作）</td><td>框選部件後</td></tr>
-  <tr><td>F3 <code>extract</code></td><td><code>MPD_Extract</code>、<code>MPD_Switch</code></td><td>萃取與切換方法時</td></tr>
-  <tr><td>F4 <code>bind</code></td><td>萃取完成後（背景工作）</td><td>取得預覽權重</td></tr>
-  <tr><td>F5 <code>deform</code></td><td><code>MPD_Edit</code>、<code>MPD_Bake</code></td><td>放開滑鼠、輸出時</td></tr>
-  <tr><td>F6 進度與取消</td><td>背景工作、面板進度條</td><td>CA 等耗時運算</td></tr>
-  <tr><td>F8 <code>describe_methods</code></td><td>側邊面板</td><td>顯示方法名稱與說明</td></tr>
-  <tr><td>F9 序列化綁定</td><td>Undo／存檔</td><td>存檔與重新開啟時</td></tr>
+  <tr><td>F2 <code>rank_methods</code><br>F7 <code>rank_methods_batch</code></td><td>主指令（背景工作）</td><td>框選家具後，決定每個 part 的循環順序</td></tr>
+  <tr><td>F3 <code>extract</code></td><td>主指令、候選骨架快取</td><td>框選後算第 1 種骨架；聚焦時預先計算其他骨架；拖過後按 ↑↓ 以變形後的 mesh 重新萃取</td></tr>
+  <tr><td>F4 <code>bind</code></td><td>候選骨架快取（背景工作）</td><td>聚焦時預先綁定目前顯示的骨架，取得預覽權重</td></tr>
+  <tr><td>F5 <code>deform</code></td><td>Gumball 控制</td><td>放開滑鼠時；跨 part 多選時對每個 part 各呼叫一次</td></tr>
+  <tr><td>F6 進度與取消</td><td>背景工作</td><td>CA 等耗時運算；part 顯示「計算中」</td></tr>
+  <tr><td>F8 <code>describe_methods</code></td><td>研究用選項、操作紀錄</td><td>「顯示方法名稱」開啟時；偏好紀錄</td></tr>
+  <tr><td>F9 序列化綁定</td><td>Undo／存檔</td><td>存檔、離開未 Bake、重新開啟時</td></tr>
 </table>
+<p class="meta">Bake 使用最後一次 <code>deform</code> 的正式結果建立新物件，不需要另外呼叫核心層。</p>
 
 </body>
 </html>

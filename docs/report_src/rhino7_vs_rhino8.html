@@ -59,7 +59,7 @@
 <!-- ============================ 封面 / 摘要 ============================ -->
 <h1>Rhino 外掛開發環境評估<br>Rhino 7 與 Rhino 8 方案比較</h1>
 <div class="subtitle">多路徑骨架萃取與編輯外掛：開發版本選擇與 Rhino 8 授權申請說明</div>
-<div class="meta">文件版本 v1.0 ｜ 2026-12-13</div>
+<div class="meta">文件版本 v1.1 ｜ 2026-12-13（更新：操作流程改為極簡介面）</div>
 
 <div class="summary">
   <h3>摘要</h3>
@@ -75,8 +75,7 @@
 
 <!-- ============================ 1. 目標 ============================ -->
 <h2><span class="no">1</span>外掛要做到什麼</h2>
-<p>使用者在 Rhino 中選取已分割的家具部件（多個 mesh），外掛自動為每個部件推薦合適的萃取方式並產生骨架線；
-使用者以 Gumball 拖曳控制點、即時看到 mesh 變形，完成後輸出新的 mesh。</p>
+<p>使用者在 Rhino 中一次框選整件已分割的家具（多個 mesh），外掛自動為每個部件選出預設的骨架線，所有骨架同時顯示；使用者點選部件後可用 ↑↓ 切換不同骨架，點骨架線條或控制點以 Gumball 拖曳、即時看到 mesh 變形，完成後 Bake 到指定圖層與群組。</p>
 
 <figure>
 <svg viewBox="0 0 680 150" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
@@ -88,7 +87,7 @@
     <!-- 1 plugin -->
     <rect x="2" y="30" width="100" height="78" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
     <circle cx="52" cy="30" r="11" fill="#4c5fd5"/><text x="52" y="34.5" fill="#fff" font-size="11" font-weight="700">1</text>
-    <text x="52" y="64" font-weight="700">選取部件</text><text x="52" y="82" fill="#5f6b7a" font-size="10.5">一次多選</text><text x="52" y="97" fill="#5f6b7a" font-size="10.5">多個 mesh</text>
+    <text x="52" y="64" font-weight="700">框選家具</text><text x="52" y="82" fill="#5f6b7a" font-size="10.5">一次框選</text><text x="52" y="97" fill="#5f6b7a" font-size="10.5">所有 parts</text>
     <!-- 2 core -->
     <rect x="118" y="30" width="100" height="78" rx="10" fill="#e9f6ef" stroke="#2b8a5e" stroke-width="1.6"/>
     <circle cx="168" cy="30" r="11" fill="#2b8a5e"/><text x="168" y="34.5" fill="#fff" font-size="11" font-weight="700">2</text>
@@ -96,11 +95,11 @@
     <!-- 3 core -->
     <rect x="234" y="30" width="100" height="78" rx="10" fill="#e9f6ef" stroke="#2b8a5e" stroke-width="1.6"/>
     <circle cx="284" cy="30" r="11" fill="#2b8a5e"/><text x="284" y="34.5" fill="#fff" font-size="11" font-weight="700">3</text>
-    <text x="284" y="64" font-weight="700">萃取骨架</text><text x="284" y="82" fill="#5f6b7a" font-size="10.5">M / OB / SL / CA</text><text x="284" y="97" fill="#5f6b7a" font-size="10.5">可切換方法</text>
+    <text x="284" y="64" font-weight="700">萃取骨架</text><text x="284" y="82" fill="#5f6b7a" font-size="10.5">全部骨架出現</text><text x="284" y="97" fill="#5f6b7a" font-size="10.5">↑↓ 切換骨架</text>
     <!-- 4 plugin -->
     <rect x="350" y="30" width="100" height="78" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
     <circle cx="400" cy="30" r="11" fill="#4c5fd5"/><text x="400" y="34.5" fill="#fff" font-size="11" font-weight="700">4</text>
-    <text x="400" y="64" font-weight="700">Gumball 編輯</text><text x="400" y="82" fill="#5f6b7a" font-size="10.5">拖曳控制點</text><text x="400" y="97" fill="#5f6b7a" font-size="10.5">調整形狀</text>
+    <text x="400" y="64" font-weight="700">Gumball 編輯</text><text x="400" y="82" fill="#5f6b7a" font-size="10.5">點線條或</text><text x="400" y="97" fill="#5f6b7a" font-size="10.5">控制點拖曳</text>
     <!-- 5 plugin -->
     <rect x="466" y="30" width="100" height="78" rx="10" fill="#eef0fd" stroke="#4c5fd5" stroke-width="1.6"/>
     <circle cx="516" cy="30" r="11" fill="#4c5fd5"/><text x="516" y="34.5" fill="#fff" font-size="11" font-weight="700">5</text>
@@ -108,7 +107,7 @@
     <!-- 6 core -->
     <rect x="582" y="30" width="96" height="78" rx="10" fill="#e9f6ef" stroke="#2b8a5e" stroke-width="1.6"/>
     <circle cx="630" cy="30" r="11" fill="#2b8a5e"/><text x="630" y="34.5" fill="#fff" font-size="11" font-weight="700">6</text>
-    <text x="630" y="64" font-weight="700">產生新 mesh</text><text x="630" y="82" fill="#5f6b7a" font-size="10.5">變形與重建</text><text x="630" y="97" fill="#5f6b7a" font-size="10.5">可 Undo</text>
+    <text x="630" y="64" font-weight="700">產生新 mesh</text><text x="630" y="82" fill="#5f6b7a" font-size="10.5">變形與重建</text><text x="630" y="97" fill="#5f6b7a" font-size="10.5">Bake 到圖層</text>
   </g>
   <g stroke="#8a94a3" stroke-width="1.6" marker-end="url(#ar)">
     <line x1="103" y1="69" x2="116" y2="69"/><line x1="219" y1="69" x2="232" y2="69"/><line x1="335" y1="69" x2="348" y2="69"/>
@@ -133,7 +132,7 @@
   <text x="28" y="36" font-size="14" font-weight="700" fill="#4c5fd5">外掛層（使用者端）</text>
   <text x="652" y="36" font-size="11" fill="#5f6b7a" text-anchor="end">介面、互動、顯示</text>
   <g font-size="11.5" text-anchor="middle">
-    <rect x="28" y="50" width="112" height="36" rx="8" fill="#fff" stroke="#c5ccf5"/><text x="84" y="73">選取與側邊面板</text>
+    <rect x="28" y="50" width="112" height="36" rx="8" fill="#fff" stroke="#c5ccf5"/><text x="84" y="73">選取、聚焦與切換</text>
     <rect x="152" y="50" width="112" height="36" rx="8" fill="#fff" stroke="#c5ccf5"/><text x="208" y="73">Gumball 編輯</text>
     <rect x="276" y="50" width="112" height="36" rx="8" fill="#fff" stroke="#c5ccf5"/><text x="332" y="73">即時預覽顯示</text>
     <rect x="400" y="50" width="112" height="36" rx="8" fill="#fff" stroke="#c5ccf5"/><text x="456" y="73">Undo／存檔</text>

@@ -30,6 +30,7 @@
   .subtitle{ color:var(--muted); font-size:11pt; margin-bottom:10px; }
   .meta{ font-size:9pt; color:var(--muted); }
   .meta td{ border:none; padding:1px 14px 1px 0; }
+  .meta td:first-child{ white-space:nowrap; }
   table.keep{ break-inside:avoid; }
   h2,h3{ break-after:avoid; }
   table{ width:100%; border-collapse:collapse; font-size:9pt; margin:6px 0 8px; }
@@ -67,7 +68,8 @@
 <h1>核心層 API 介面規格書</h1>
 <div class="subtitle">多路徑骨架萃取與編輯外掛：外掛層與核心層之間的介面定義（交接文件）</div>
 <table class="meta">
-  <tr><td>文件版本</td><td>v0.1（草案，待核心層確認）</td></tr>
+  <tr><td>文件版本</td><td>v0.2（草案，待核心層確認）</td></tr>
+  <tr><td>修訂紀錄</td><td>v0.2：配合外掛層的極簡介面更新流程圖；新增 2.3「外掛層的呼叫模式」；OB 角點排列順序改為必須；Ranking 的 order 須含全部四個方法。函式與 API 版本不變。</td></tr>
   <tr><td>API 版本</td><td>1.0.0</td></tr>
   <tr><td>日期</td><td>2026-12-13</td></tr>
   <tr><td>讀者</td><td>核心層開發人員（萃取邏輯、重建邏輯）</td></tr>
@@ -114,7 +116,7 @@
   <text x="24" y="30" font-size="13" font-weight="700" fill="#4c5fd5">外掛層（Rhino 內）</text>
   <g font-size="10.5" text-anchor="middle">
     <rect x="24" y="40" width="96" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="72" y="58">Mesh 轉換</text>
-    <rect x="130" y="40" width="96" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="178" y="58">選取與面板</text>
+    <rect x="130" y="40" width="96" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="178" y="58">選取與聚焦</text>
     <rect x="236" y="40" width="96" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="284" y="58">Gumball 編輯</text>
     <rect x="342" y="40" width="104" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="394" y="58">套用預覽權重</text>
     <rect x="456" y="40" width="96" height="28" rx="6" fill="#fff" stroke="#c5ccf5"/><text x="504" y="58">Undo／存檔</text>
@@ -203,7 +205,7 @@
     <text x="580" y="238" text-anchor="end" fill="#2b8a5e">⑧ Binding（含預覽權重）</text>
     <!-- 9 -->
     <line x1="340" y1="276" x2="94" y2="276" stroke="#1f2933" stroke-width="1.3" marker-end="url(#a)"/>
-    <text x="330" y="270" text-anchor="end">⑨ 顯示骨架線、控制點、方法清單</text>
+    <text x="330" y="270" text-anchor="end">⑨ 顯示所有 part 的骨架線</text>
   </g>
   <rect x="352" y="154" width="300" height="100" rx="6" fill="none" stroke="#e8590c" stroke-width="1.1" stroke-dasharray="3 3"/>
   <text x="648" y="302" font-size="9.5" fill="#e8590c" text-anchor="end">虛線框：每個 part 各做一次，可在背景執行緒平行處理</text>
@@ -211,7 +213,7 @@
 <figcaption><b>圖 2</b>　萃取流程。⑤～⑧ 對每個 part 執行；CA 等慢的方法要支援進度回報與取消（F6）。</figcaption>
 </figure>
 
-<h3>2.2 編輯流程（拖曳控制點、切換方法、輸出）</h3>
+<h3>2.2 編輯流程（拖曳控制點、換骨架、Bake）</h3>
 <figure>
 <svg viewBox="0 0 680 372" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK TC, sans-serif">
   <defs>
@@ -245,17 +247,31 @@
     <text x="388" y="233">⑦ 以正式結果取代預覽、建立 Undo</text>
     <!-- switch -->
     <line x1="90" y1="270" x2="336" y2="270" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
-    <text x="100" y="264">⑧ 切換萃取方法</text>
+    <text x="100" y="264">⑧ ↑↓ 換骨架（拖曳過之後）</text>
     <line x1="340" y1="296" x2="586" y2="296" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
     <text x="350" y="290" font-family="Noto Sans Mono CJK TC, monospace">⑨ extract(目前的 mesh, 新方法) → bind(…)</text>
     <!-- bake -->
     <line x1="90" y1="330" x2="336" y2="330" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
-    <text x="100" y="324">⑩ 輸出（Bake）</text>
+    <text x="100" y="324">⑩ Bake（選圖層、群組）</text>
     <path d="M340,340 h40 v16 h-36" fill="none" stroke="#1f2933" stroke-width="1.3" marker-end="url(#b)"/>
     <text x="388" y="353">⑪ 以最後的 DeformResult 建立新 mesh 物件</text>
   </g>
 </svg>
-<figcaption><b>圖 3</b>　編輯流程。拖曳中只用預覽權重（②），放開滑鼠才呼叫 <code>deform</code>（⑤）。切換方法時，把「目前變形後的 mesh」當成新輸入重新萃取（⑨），核心層不需要另外的 API。</figcaption>
+<figcaption><b>圖 3</b>　編輯流程。拖曳中只用預覽權重（②），放開滑鼠才呼叫 <code>deform</code>（⑤）。切換方法時，把「目前變形後的 mesh」當成新輸入重新萃取（⑨），核心層不需要另外的 API。尚未拖曳過的 part 換骨架時，外掛層只切換已快取的候選結果，不重新呼叫核心層。</figcaption>
+</figure>
+
+<h3>2.3 外掛層的呼叫模式（核心層需要知道的事）</h3>
+<p>外掛層的介面採極簡設計：<b>沒有面板，使用者看不到方法名稱和分數</b>。使用者框選整件家具後，所有 part 的骨架同時出現；點選某個 part 聚焦，按 ↑↓ 換骨架；點骨架線條或控制點，用 Gumball 拖曳；最後 Bake。這種操作方式對核心層有以下要求：</p>
+<table class="keep">
+  <tr><th style="width:32%">外掛層的行為</th><th>對核心層的要求</th></tr>
+  <tr><td>↑↓ 依 <code>Ranking.order</code> 循環切換骨架</td><td><code>order</code> 必須包含<b>全部四個方法</b>，包括不建議的方法</td></tr>
+  <tr><td>某個方法萃取失敗時，外掛層直接從循環中跳過</td><td>失敗一律拋出 <code>CoreError</code>，不能回傳空的 Proxy（第 8 節）</td></tr>
+  <tr><td>聚焦某個 part 時，在背景<b>同時</b>對它呼叫多個方法的 <code>extract</code>，並預先 <code>bind</code></td><td>函式要能平行呼叫，不能有共用的可變狀態（第 10 節）</td></tr>
+  <tr><td>使用者點「一段骨架線」＝選取這段線兩側的控制點</td><td><code>edges</code> 要依骨架的實際順序連接（M 依序、SL 封閉環），不能任意排列</td></tr>
+  <tr><td>使用者點「OB 盒子的面」＝選取這一面的 4 個角</td><td>OB 角點依<b>固定順序</b>排列（第 6 節）</td></tr>
+  <tr><td>使用者可以跨 part 多選控制點一起拖曳</td><td>外掛層對每個 part 分別呼叫 <code>deform</code>，不需要跨 part 的 API</td></tr>
+  <tr><td>介面不顯示方法名稱，但提供研究用的「顯示方法名稱」選項與操作紀錄</td><td><code>describe_methods</code>（F8）仍為必要項目</td></tr>
+</table>
 </figure>
 
 <!-- ================================ 3 ================================ -->
@@ -315,7 +331,7 @@
   <tr><th>欄位</th><th>型別</th><th>說明</th></tr>
   <tr><td class="f">part_id</td><td class="t">str</td><td>對應的 part</td></tr>
   <tr><td class="f">scores</td><td class="t">dict[str, float]</td><td>四個方法的分數，鍵為 <code>"M"</code>、<code>"OB"</code>、<code>"SL"</code>、<code>"CA"</code>，總和為 1</td></tr>
-  <tr><td class="f">order</td><td class="t">list[str]</td><td>核心層建議的順序（第一個是推薦方法；已套用 CA 修正規則）</td></tr>
+  <tr><td class="f">order</td><td class="t">list[str]</td><td>核心層建議的順序（第一個是推薦方法；已套用 CA 修正規則）。<b>必須包含全部四個方法</b>；外掛層以此作為 ↑↓ 換骨架的循環順序</td></tr>
   <tr><td class="f">recommended</td><td class="t">str</td><td>等於 <code>order[0]</code></td></tr>
   <tr><td class="f">baseline</td><td class="t">str</td><td>未經 CA 修正時，分數最高的方法</td></tr>
   <tr><td class="f">ca_adjusted</td><td class="t">bool</td><td>推薦結果是否被 CA 修正規則改過</td></tr>
@@ -492,7 +508,7 @@ result  = core.deform(binding, new_c)                 <span class="c"># DeformRe
 <table>
   <tr><th style="width:9%">方法</th><th style="width:20%">控制點</th><th style="width:22%">roles</th><th style="width:20%">edges</th><th>拖曳時的預期行為</th></tr>
   <tr><td><b>M</b></td><td>中心線上的節點，從一端排到另一端；預設 4～8 個</td><td><code>centerline_end</code>（兩端）、<code>centerline_node</code></td><td>相鄰節點依序相連</td><td>mesh 沿著新的中心線彎曲、伸長或縮短，截面形狀大致保持</td></tr>
-  <tr><td><b>OB</b></td><td>外框角點，最多 8 個（上層 4、下層 4；退化形狀可能較少）</td><td><code>upper_anchor</code>、<code>lower_anchor</code></td><td>上層環、下層環、上下對應的垂直邊</td><td>mesh 跟著外框做拉伸、斜切、錐形等變形</td></tr>
+  <tr><td><b>OB</b></td><td>外框角點，最多 8 個（上層 4、下層 4）。<b>排列順序固定</b>：上層 0～3、下層 4～7，沿同一旋轉方向，第 i 點與第 i+4 點上下對應。退化形狀少於 8 點時，外掛層只允許點選單點與線段</td><td><code>upper_anchor</code>、<code>lower_anchor</code></td><td>上層環、下層環、上下對應的垂直邊</td><td>mesh 跟著外框做拉伸、斜切、錐形等變形</td></tr>
   <tr><td><b>SL</b></td><td>輪廓上的點，依弧長均勻分布，封閉環；預設 8～12 個</td><td><code>silhouette_vertex</code></td><td>依序相連並封閉</td><td>mesh 在輪廓平面內跟著輪廓變形，厚度方向保持不變（輪廓平面外的位移怎麼處理，請在 F8 說明）</td></tr>
   <tr><td><b>CA</b></td><td>中軸球的球心</td><td><code>medial_site</code></td><td>無（空陣列）</td><td>移動球心時帶動附近的 mesh；半徑只用於顯示</td></tr>
 </table>
@@ -643,7 +659,8 @@ result  = core.deform(binding, new_c)                 <span class="c"># DeformRe
 <ul class="check">
   <li>import 套件時沒有任何輸出、視窗或檔案讀寫</li>
   <li><code>get_api_info</code> 回傳正確的版本與方法清單</li>
-  <li><code>rank_methods</code> 回傳四個方法的分數且總和為 1</li>
+  <li><code>rank_methods</code> 回傳四個方法的分數且總和為 1，<code>order</code> 包含全部四個方法</li>
+  <li>OB 的角點依第 6 節的固定順序排列</li>
   <li>四種方法的 <code>extract</code> 都回傳符合 4.3 的 Proxy，控制點數量符合第 6 節</li>
   <li>輸出座標與輸入在同一座標系（沒有旋轉）</li>
   <li><code>bind</code> 的預覽權重符合 7.2 的五個性質（可用自動測試驗證）</li>
