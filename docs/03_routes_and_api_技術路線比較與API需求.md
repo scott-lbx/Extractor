@@ -111,19 +111,19 @@ Rhino 7 內建的 IronPython 2.7 不能 import numpy、scipy、sklearn，所以�
 | `Binding` | `part_id`、`method`、`preview_weights (稀疏)`、`preview_is_exact (bool)`、核心內部狀態（外掛不看內容） | 見 §4 |
 | `Error` | `code`、`message`、`part_id` | 錯誤要明確，例如 `NOT_WATERTIGHT`、`DEGENERATE`、`TOO_LARGE`，**不能偷偷改用別的方法** |
 
-### 5.2 函式
+### 5.2 函式（F1～F9 全部一次交付，不分階段）
 
-| # | 函式（虛擬簽名） | 用途 | 效能期望 | 優先度 |
-|---|---|---|---|---|
-| F1 | `get_api_version() → str` | 版本相容檢查 | — | P0 |
-| F2 | `rank_methods(mesh) → Ranking` | 一次回傳**四個方法的分數**，不只第一名 | 每個 part < 100 ms | P0 |
-| F3 | `extract(mesh, method, options?) → Proxy` | 萃取，並標出可拖曳的控制點 | M／OB／SL 每個 part < 200 ms | P0 |
-| F4 | `bind(mesh, proxy) → Binding` | 建立綁定，附預覽權重 | 每個 part < 500 ms | P0 |
-| F5 | `deform(binding, new_control_points) → MeshOutput` | 放開滑鼠或 Bake 時的正式結果（頂點和面） | < 200 ms | P0 |
-| F6 | `extract_async / 進度回報 / 取消` | CA 這類慢的運算 | 不能卡住呼叫端 | P1 |
-| F7 | `rank_methods_batch(meshes)` / `extract_batch(...)` | 多個 part 一起處理（減少呼叫次數） | — | P1 |
-| F8 | `serialize(binding) / deserialize(...)` | 存檔再開後能繼續編輯 | — | P2 |
-| F9 | `describe_methods() → 每個方法的名稱、說明、控制點語意、預覽是否精確` | 讓 UI 顯示說明文字 | — | P1 |
+| # | 函式（虛擬簽名） | 用途 | 效能期望 |
+|---|---|---|---|
+| F1 | `get_api_version() → str` | 版本相容檢查 | — |
+| F2 | `rank_methods(mesh) → Ranking` | 一次回傳**四個方法的分數**，不只第一名 | 每個 part < 100 ms |
+| F3 | `extract(mesh, method, options?) → Proxy` | 萃取，並標出可拖曳的控制點 | M／OB／SL 每個 part < 200 ms |
+| F4 | `bind(mesh, proxy) → Binding` | 建立綁定，附預覽權重 | 每個 part < 500 ms |
+| F5 | `deform(binding, new_control_points) → MeshOutput` | 放開滑鼠或 Bake 時的正式結果（頂點和面） | < 200 ms |
+| F6 | `extract_async / 進度回報 / 取消` | CA 這類慢的運算 | 不能卡住呼叫端 |
+| F7 | `rank_methods_batch(meshes)` / `extract_batch(...)` | 多個 part 一起處理（減少呼叫次數） | — |
+| F8 | `describe_methods() → 每個方法的名稱、說明、控制點語意、預覽是否精確` | 讓 UI 顯示說明文字 | — |
+| F9 | `serialize(binding) / deserialize(...)` | 存檔再開後能繼續編輯 | — |
 
 ### 5.3 交付物
 
@@ -159,6 +159,6 @@ Rhino 7 內建的 IronPython 2.7 不能 import numpy、scipy、sklearn，所以�
    - 可以 → **R8-Py**
    - 不行 → **R7-Sidecar**
 2. 不管哪條路線，都**先把 §5 的 API 需求和 §4 的權重方案交給同事討論**，這兩件事跟 Rhino 版本無關。
-3. 同事交付 F1～F5 的第一版之前，外掛端可以先用 Kai 的整合版當暫時的替身，開發 UI 和互動，等正式 API 好了再換上。
+3. 核心層一次交付完整 API 之前，外掛端可以先用 Kai 的整合版當暫時的替身，開發 UI 和互動，等正式 API 交付後再換上。
 
 > `02_development_plan_開發計劃.md` 裡的「C# 移植」相關項目，會在路線確定後改版。

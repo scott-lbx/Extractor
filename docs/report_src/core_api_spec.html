@@ -68,7 +68,7 @@
 <div class="subtitle">多路徑骨架萃取與編輯外掛：外掛層與核心層之間的介面定義（交接文件）</div>
 <table class="meta">
   <tr><td>文件版本</td><td>v0.1（草案，待核心層確認）</td></tr>
-  <tr><td>API 版本</td><td>1.0.0（本規格首版）</td></tr>
+  <tr><td>API 版本</td><td>1.0.0</td></tr>
   <tr><td>日期</td><td>2026-12-13</td></tr>
   <tr><td>讀者</td><td>核心層開發人員（萃取邏輯、重建邏輯）</td></tr>
 </table>
@@ -103,10 +103,7 @@
   <li>附錄 B：待雙方確認事項</li>
 </ol>
 
-<p style="margin-top:8px"><b>優先度標記：</b>
-<span class="tag p0" style="font-size:8.5pt;padding:1px 6px;border-radius:4px">P0</span> 第一版必須提供
-<span class="tag p1" style="font-size:8.5pt;padding:1px 6px;border-radius:4px;margin-left:8px">P1</span> 第二版
-<span class="tag p2" style="font-size:8.5pt;padding:1px 6px;border-radius:4px;margin-left:8px">P2</span> 之後再做</p>
+<div class="box must" style="margin-top:8px"><b>交付方式：</b>本文件第 5 節的 F1～F9 全部函式，以及第 12 節列出的全部交付物，<b>一次完整交付</b>，不分階段。驗收以第 12.2 節的清單為準，全部通過才算完成。</div>
 
 <!-- ================================ 1 ================================ -->
 <h2><span class="no">1</span>分層與邊界</h2>
@@ -366,17 +363,17 @@
 
 <!-- ================================ 5 ================================ -->
 <h2 class="pb"><span class="no">5</span>函式規格</h2>
-<p>函式名稱是建議名稱，可以調整，但需要在 <code>get_api_info</code> 中能查到對應關係。所有函式失敗時一律拋出 <code>CoreError</code>（第 8 節）。</p>
+<p>以下 F1～F9 <b>全部都是必要項目，須一次交付</b>。函式名稱是建議名稱，可以調整，但需要在 <code>get_api_info</code> 中能查到對應關係。所有函式失敗時一律拋出 <code>CoreError</code>（第 8 節）。</p>
 
 <div class="fn">
-  <h3>F1　get_api_info() → ApiInfo <span class="tag p0">P0</span></h3>
+  <h3>F1　get_api_info() → ApiInfo</h3>
   <div class="row"><b>用途</b><div>外掛層啟動時檢查相容性。</div>
   <b>回傳</b><div><code>api_version</code>（例如 <code>"1.0.0"</code>）、<code>package_version</code>、<code>model_version</code>、<code>feature_names</code>、<code>methods</code>（支援的方法清單）。</div>
   <b>效能</b><div>&lt; 10 ms；不可載入重的資源。</div></div>
 </div>
 
 <div class="fn">
-  <h3>F2　rank_methods(mesh, options=None) → Ranking <span class="tag p0">P0</span></h3>
+  <h3>F2　rank_methods(mesh, options=None) → Ranking</h3>
   <div class="row"><b>用途</b><div>計算特徵並給出四個方法的分數與建議順序。</div>
   <b>參數</b><div><code>mesh: MeshInput</code>；<code>options: dict</code>（保留，可為 None）。</div>
   <b>回傳</b><div><code>Ranking</code>（4.2）。<b>必須回傳全部四個方法的分數</b>，不能只回傳第一名。</div>
@@ -385,7 +382,7 @@
 </div>
 
 <div class="fn">
-  <h3>F3　extract(mesh, method, options=None) → Proxy <span class="tag p0">P0</span></h3>
+  <h3>F3　extract(mesh, method, options=None) → Proxy</h3>
   <div class="row"><b>用途</b><div>用指定方法萃取骨架，並標出可拖曳的控制點。</div>
   <b>參數</b><div><code>method</code>：<code>"M"</code>／<code>"OB"</code>／<code>"SL"</code>／<code>"CA"</code>（接受舊名 <code>"A"</code> 等同 <code>"M"</code>）。<br>
   <code>options</code> 可包含：<code>n_controls</code>（M、SL 的控制點數量，未指定時用核心層預設值）、<code>seed</code>（CA）、<code>quality</code>（<code>"preview"</code> 或 <code>"full"</code>，CA 可用較快的預覽品質）。</div>
@@ -395,7 +392,7 @@
 </div>
 
 <div class="fn">
-  <h3>F4　bind(mesh, proxy, options=None) → Binding <span class="tag p0">P0</span></h3>
+  <h3>F4　bind(mesh, proxy, options=None) → Binding</h3>
   <div class="row"><b>用途</b><div>建立 mesh 與控制點之間的綁定，並產生預覽權重。</div>
   <b>參數</b><div><code>mesh</code> 必須是產生 <code>proxy</code> 的同一個 mesh。</div>
   <b>回傳</b><div><code>Binding</code>（4.4），其中 <code>preview</code> 必須符合第 7 節。</div>
@@ -404,7 +401,7 @@
 </div>
 
 <div class="fn">
-  <h3>F5　deform(binding, control_points) → DeformResult <span class="tag p0">P0</span></h3>
+  <h3>F5　deform(binding, control_points) → DeformResult</h3>
   <div class="row"><b>用途</b><div>放開滑鼠或輸出時，計算正式的變形結果。</div>
   <b>參數</b><div><code>control_points: float64 (K, 3)</code>：所有控制點的<b>新絕對位置</b>（順序同 <code>control_indices</code>）。</div>
   <b>回傳</b><div><code>DeformResult</code>（4.5）。</div>
@@ -413,26 +410,26 @@
 </div>
 
 <div class="fn">
-  <h3>F6　長時間運算：進度回報與取消 <span class="tag p1">P1</span></h3>
+  <h3>F6　長時間運算：進度回報與取消</h3>
   <div class="row"><b>用途</b><div>讓 CA 等慢的運算不卡住介面。</div>
   <b>做法</b><div>F3、F4 增加兩個可選參數：<code>progress(fraction: float, message: str)</code> 回呼，以及 <code>cancel</code>（具 <code>is_set()</code> 方法的物件，例如 <code>threading.Event</code>）。</div>
   <b>要求</b><div>至少每 200 ms 回報一次進度並檢查取消；取消時拋出 <code>CANCELLED</code>，且不留下部分結果。</div></div>
 </div>
 
 <div class="fn">
-  <h3>F7　rank_methods_batch(meshes) → list <span class="tag p1">P1</span></h3>
+  <h3>F7　rank_methods_batch(meshes) → list</h3>
   <div class="row"><b>用途</b><div>一次處理多個 part，減少呼叫次數。</div>
   <b>回傳</b><div>與輸入順序一致的清單；每個元素是 <code>Ranking</code> 或 <code>CoreError</code>（<b>單一 part 失敗不能讓整批失敗</b>）。</div></div>
 </div>
 
 <div class="fn">
-  <h3>F8　describe_methods() → list[MethodInfo] <span class="tag p1">P1</span></h3>
+  <h3>F8　describe_methods() → list[MethodInfo]</h3>
   <div class="row"><b>用途</b><div>提供介面上要顯示的說明文字。</div>
   <b>回傳</b><div>每個方法：<code>code</code>、<code>name</code>（例如「中心線」）、<code>description</code>（一兩句說明）、<code>requires_watertight</code>、<code>preview_exact</code>、<code>default_n_controls</code>。</div></div>
 </div>
 
 <div class="fn">
-  <h3>F9　serialize_binding(binding) → bytes ／ deserialize_binding(data) → Binding <span class="tag p2">P2</span></h3>
+  <h3>F9　serialize_binding(binding) → bytes ／ deserialize_binding(data) → Binding</h3>
   <div class="row"><b>用途</b><div>存檔後重新開啟時，可以繼續編輯而不用重新綁定。</div>
   <b>要求</b><div>序列化內容要帶版本號；版本不相容時拋出 <code>BINDING_MISMATCH</code>，外掛層會改為重新萃取。</div></div>
 </div>
@@ -497,7 +494,7 @@ result  = core.deform(binding, new_c)                 <span class="c"># DeformRe
   <tr><td><b>M</b></td><td>中心線上的節點，從一端排到另一端；預設 4～8 個</td><td><code>centerline_end</code>（兩端）、<code>centerline_node</code></td><td>相鄰節點依序相連</td><td>mesh 沿著新的中心線彎曲、伸長或縮短，截面形狀大致保持</td></tr>
   <tr><td><b>OB</b></td><td>外框角點，最多 8 個（上層 4、下層 4；退化形狀可能較少）</td><td><code>upper_anchor</code>、<code>lower_anchor</code></td><td>上層環、下層環、上下對應的垂直邊</td><td>mesh 跟著外框做拉伸、斜切、錐形等變形</td></tr>
   <tr><td><b>SL</b></td><td>輪廓上的點，依弧長均勻分布，封閉環；預設 8～12 個</td><td><code>silhouette_vertex</code></td><td>依序相連並封閉</td><td>mesh 在輪廓平面內跟著輪廓變形，厚度方向保持不變（輪廓平面外的位移怎麼處理，請在 F8 說明）</td></tr>
-  <tr><td><b>CA</b></td><td>中軸球的球心</td><td><code>medial_site</code></td><td>無（空陣列）</td><td>移動球心時帶動附近的 mesh；改半徑（之後的版本）做局部縮放</td></tr>
+  <tr><td><b>CA</b></td><td>中軸球的球心</td><td><code>medial_site</code></td><td>無（空陣列）</td><td>移動球心時帶動附近的 mesh；半徑只用於顯示</td></tr>
 </table>
 <p class="meta">註：舊版的研究腳本中，M 原名 A（<code>Skeleton_A</code>）。SL 原本直接輸出凸包上的所有點，數量不固定；這裡要求整理成少量的控制點。</p>
 
@@ -631,7 +628,7 @@ result  = core.deform(binding, new_c)                 <span class="c"># DeformRe
 
 <!-- ================================ 12 ================================ -->
 <h2><span class="no">12</span>交付物與驗收</h2>
-<div class="keep"><h3>12.1 交付物</h3>
+<div class="keep"><h3>12.1 交付物（一次交付）</h3>
 <table>
   <tr><th style="width:5%">#</th><th style="width:30%">項目</th><th>內容</th></tr>
   <tr><td>1</td><td>Python 套件</td><td>可以 <code>import</code> 的套件（建議名稱 <code>mpd_core</code>），含第 5 節的函式</td></tr>
@@ -642,7 +639,7 @@ result  = core.deform(binding, new_c)                 <span class="c"># DeformRe
   <tr><td>6</td><td>CHANGELOG</td><td>版本與變更紀錄</td></tr>
 </table></div>
 
-<h3>12.2 驗收清單（P0 範圍）</h3>
+<h3>12.2 驗收清單（全部項目須一次通過）</h3>
 <ul class="check">
   <li>import 套件時沒有任何輸出、視窗或檔案讀寫</li>
   <li><code>get_api_info</code> 回傳正確的版本與方法清單</li>
@@ -653,6 +650,10 @@ result  = core.deform(binding, new_c)                 <span class="c"># DeformRe
   <li><code>deform</code> 在拓撲不變時回傳相同數量、相同順序的頂點；重複呼叫結果一致</li>
   <li>失敗情況回傳第 8 節的錯誤碼，不會改用其他方法</li>
   <li>在參考規模下符合第 9 節的效能目標</li>
+  <li><code>extract</code>、<code>bind</code> 支援進度回報與取消；取消後不留下部分結果（F6）</li>
+  <li><code>rank_methods_batch</code> 中單一 part 失敗不影響其他 part（F7）</li>
+  <li><code>describe_methods</code> 回傳四種方法的完整說明欄位（F8）</li>
+  <li><code>serialize_binding</code> → <code>deserialize_binding</code> 後，<code>deform</code> 結果與原本相同（F9）</li>
   <li>golden 範例資料可重現</li>
 </ul>
 
@@ -688,9 +689,8 @@ result  = core.deform(binding, new_c)                 <span class="c"># DeformRe
   <tr><td>3</td><td>M 與 SL 的預設控制點數量，以及是否開放外掛層調整</td><td>核心層給預設值，外掛層可用 <code>n_controls</code> 調整</td></tr>
   <tr><td>4</td><td>SL 控制點在輪廓平面外的位移如何處理</td><td>由核心層決定並在 F8 說明</td></tr>
   <tr><td>5</td><td>CA 沒有 GPU 時的品質與速度取捨</td><td>提供 <code>quality = "preview"</code> 與 <code>"full"</code> 兩種</td></tr>
-  <tr><td>6</td><td><code>deform</code> 是否可能改變拓撲（重建）</td><td>第一版只做拓撲不變的變形</td></tr>
+  <tr><td>6</td><td><code>deform</code> 是否可能改變拓撲（重建）</td><td>本規格只要求拓撲不變的變形（<code>faces</code> 回傳 None）</td></tr>
   <tr><td>7</td><td>分類模型是否以「按家具分組」的方式驗證</td><td>建議補做，作為推薦準確度的參考</td></tr>
-  <tr><td>8</td><td>正式 API 完成前的過渡方案</td><td>外掛層先用既有的 Rhino 整合原型當替身開發介面</td></tr>
 </table>
 
 </body>
