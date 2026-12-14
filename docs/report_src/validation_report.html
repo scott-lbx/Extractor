@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>雲端技術驗證總結報告</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 19mm 16mm; }
+  :root{
+    --ink:#1f2933; --muted:#5f6b7a; --line:#d9dee5; --bg:#f5f7fa;
+    --plugin:#4c5fd5; --plugin-bg:#eef0fd;
+    --core:#2b8a5e;   --core-bg:#e9f6ef;
+    --blue:#1971c2;   --blue-bg:#e8f2fc;
+    --warn:#d9480f;   --warn-bg:#fff1e8;
+    --mM:#4c5fd5; --mOB:#2b8a5e; --mSL:#e8590c; --mCA:#9c36b5;
+  }
+  *{ box-sizing:border-box; }
+  body{ font-family:"Noto Sans CJK TC",sans-serif; color:var(--ink); font-size:10pt; line-height:1.62; margin:0; }
+  h1{ font-size:21pt; line-height:1.3; margin:0 0 4px; }
+  h2{ font-size:13.5pt; margin:20px 0 8px; padding-bottom:4px; border-bottom:2px solid var(--ink); break-after:avoid; }
+  h2 .no{ display:inline-block; min-width:28px; color:var(--plugin); }
+  h3{ font-size:11pt; margin:13px 0 5px; break-after:avoid; }
+  p{ margin:5px 0; }
+  ul,ol{ margin:4px 0 6px 20px; padding:0; } li{ margin:2px 0; }
+  code{ font-family:"Noto Sans Mono CJK TC",monospace; font-size:9pt; background:#f1f3f5; padding:0 3px; border-radius:3px; }
+  .subtitle{ color:var(--muted); font-size:11pt; margin-bottom:10px; }
+  .meta{ font-size:9pt; color:var(--muted); }
+  .meta td{ border:none; padding:1px 14px 1px 0; }
+  .meta td:first-child{ white-space:nowrap; }
+  table{ width:100%; border-collapse:collapse; font-size:9pt; margin:6px 0 8px; }
+  table.keep{ break-inside:avoid; }
+  th,td{ border:1px solid var(--line); padding:4px 7px; vertical-align:top; }
+  th{ background:var(--bg); text-align:left; white-space:nowrap; }
+  tr{ break-inside:avoid; }
+  .box{ border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:8px 0; break-inside:avoid; }
+  .box.info{ border-color:var(--blue); background:var(--blue-bg); }
+  .box.plug{ border-color:var(--plugin); background:var(--plugin-bg); }
+  .box.warn{ border-color:var(--warn); background:var(--warn-bg); }
+  .box h3{ margin-top:0; }
+  figure{ margin:10px 0 12px; break-inside:avoid; }
+  figure svg{ width:100%; height:auto; display:block; }
+  figcaption{ font-size:8.8pt; color:var(--muted); text-align:center; margin-top:3px; }
+  figcaption b{ color:var(--ink); }
+  .pb{ break-before:page; }
+  .keep{ break-inside:avoid; }
+  .toc{ columns:2; column-gap:24px; font-size:9.5pt; margin:6px 0 0; padding-left:18px; }
+  .kpi{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:8px 0; }
+  .kpi div{ border:1px solid var(--line); border-radius:8px; padding:7px 9px; background:#fff; }
+  .kpi b{ display:block; font-size:14pt; color:var(--plugin); line-height:1.2; }
+  .kpi span{ font-size:8.6pt; color:var(--muted); }
+  .chip{ display:inline-block; font-size:8.5pt; font-weight:700; color:#fff; padding:0 6px; border-radius:4px; }
+  .check li{ list-style:none; margin-left:-16px; }
+  .check li::before{ content:"☐ "; color:var(--plugin); font-weight:700; }
+</style>
+
+<style>
+  figure img{ width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:6px; }
+  .lv{ font-size:8.5pt; font-weight:700; padding:1px 6px; border-radius:4px; white-space:nowrap; }
+  .lv.ok{ background:#e9f6ef; color:#2b8a5e; } .lv.cond{ background:#fff3bf; color:#8f6200; } .lv.rhino{ background:#fff1e8; color:#d9480f; }
+  td:nth-child(1){ white-space:nowrap; }
+  h2{ break-before:auto; }
+</style>
+</head>
+<body>
+
+<h1>雲端技術驗證總結報告</h1>
+<div class="subtitle">多路徑骨架萃取與編輯外掛：在沒有 Rhino 的環境中先完成的 7 項驗證</div>
+<table class="meta">
+  <tr><td>文件版本</td><td>v1.0</td></tr>
+  <tr><td>日期</td><td>2026-12-14</td></tr>
+  <tr><td>執行環境</td><td>雲端 Linux 容器（無 Rhino、無獨立顯卡），排程每 5 小時一批，共 4 批</td></tr>
+  <tr><td>依據文件</td><td>《核心層 API 介面規格書》v0.2、《外掛層開發計劃書（Rhino 8）》v0.3、《使用者介面討論稿》v1.0</td></tr>
+  <tr><td>詳細資料</td><td>各項報告 <code>docs/validation/results/</code>；程式 <code>validation/</code></td></tr>
+</table>
+<div class="box info"><h3>摘要</h3>
+<p>在還沒有 Rhino 8 的情況下，先在雲端完成 7 項技術驗證，共 4 批，每 5 小時執行一批。這次驗證的目的，是在正式開發前找出設計上的風險，並把需要實機確認的項目整理成清單。</p>
+<ul>
+<li><strong>結果</strong>：</li>
+<li>通過：V2、V3、V4、V5，共 4 項。</li>
+<li>有條件通過：V1、V7，共 2 項。</li>
+<li>V6 的 API 都存在，但 ↑↓ 按鍵攔截要實機確認，而且風險比原本評估的高。</li>
+<li><strong>最重要的 3 個發現</strong>：</li>
+<li><strong>↑↓ 換骨架是最大的不確定點</strong>：Rhino 的鍵盤事件只能偵測、不能攔截，方向鍵又已經用來旋轉視圖。必須列為實機驗證的第一項，並準備 PageUp／PageDown 與指令列選項兩個備案。</li>
+<li><strong>零件多的家具在整件入鏡時容易點錯</strong>：書櫃（34 個 part）的骨架線只有約一半點對。要改成「聚焦優先」、縮小點選容差，並引導使用者放大。</li>
+<li><strong>實際資料比規格書假設的小很多</strong>：95% 的 part 不到 3,400 個頂點，所以拖曳預覽的運算不是瓶頸；真正的瓶頸是把頂點寫回 Rhino，需要一個小型 C# 輔助元件。</li>
+<li><strong>可以直接使用的產出</strong>：</li>
+<li>給核心層的<strong>自動驗收測試</strong>，共 278 項。</li>
+<li>外掛層開發用的<strong>替身核心</strong>。</li>
+<li>鎖定版本的 <code>requirements.txt</code>。</li>
+</ul>
+</div>
+
+<div class="kpi">
+  <div><b>87%</b><span>新家具的 part 第一個骨架就對（V1）</span></div>
+  <div><b>≈ 4 ms</b><span>最大實際 part 每格預覽運算（V3）</span></div>
+  <div><b>278 項</b><span>可交給核心層的自動驗收測試（V5）</span></div>
+  <div><b>80／82</b><span>計畫用到的 RhinoCommon API 存在（V6）</span></div>
+</div>
+<h2 class="pb"><span class="no">1</span>總覽</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>要回答的問題</th>
+<th>結論</th>
+<th>關鍵數字</th>
+<th>等級</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1 ↑↓ 次數模擬</td>
+<td>第一個骨架是不是大多就對？偏好學習有沒有用？</td>
+<td>前提大致成立；SL、CA 較弱；偏好學習應改為「相似形狀優先」</td>
+<td>新家具 87% 第一個就對、平均按 0.18 次；有個人偏好時，相似形狀優先法減少 33% 按鍵</td>
+<td><span class="lv cond">有條件通過</span></td>
+</tr>
+<tr>
+<td>V2 套件與 Python 3.9</td>
+<td>核心層的套件在 Rhino 8 能裝嗎？</td>
+<td>全部有現成安裝檔；研究程式語法相容</td>
+<td>numpy 2.0.2、scipy 1.13.1、scikit-learn 1.6.1 是 cp39 的上限版本</td>
+<td><span class="lv ok">通過</span></td>
+</tr>
+<tr>
+<td>V3 預覽運算效能</td>
+<td>拖曳時每格 16 ms 夠嗎？</td>
+<td>矩陣運算不是瓶頸；逐點寫回和法向量才是</td>
+<td>最大實際 part（9 萬頂點）約 4 ms；95% 的 part 少於 0.2 ms</td>
+<td><span class="lv ok">通過</span></td>
+</tr>
+<tr>
+<td>V4 .3dm 存檔</td>
+<td>Bake 的圖層、群組能做嗎？狀態存檔多大？</td>
+<td>資料結構全部可行；不要把預覽權重存進檔案</td>
+<td>存完整權重時大家具 +37 MB；只存控制點每個 part 約 1 KB</td>
+<td><span class="lv ok">通過</span></td>
+</tr>
+<tr>
+<td>V5 替身核心＋驗收測試</td>
+<td>規格書做得出來嗎？能自動驗收嗎？</td>
+<td>可以實作；驗收測試能抓出 10 種常見錯誤；規格有 14 處要釐清</td>
+<td>278 項測試在 Python 3.9／3.13 全部通過</td>
+<td><span class="lv ok">通過</span></td>
+</tr>
+<tr>
+<td>V6 RhinoCommon API</td>
+<td>需要的 API 都在嗎？↑↓ 怎麼攔？</td>
+<td>API 都在；鍵盤事件只能偵測不能攔截；Python 沒有整批寫頂點的方法</td>
+<td>82 項中 80 項存在（缺的 2 項是推測名稱）</td>
+<td><span class="lv ok">API 通過</span><br><span class="lv rhino">↑↓ 需實機確認</span></td>
+</tr>
+<tr>
+<td>V7 點選判定</td>
+<td>全部骨架都顯示時，點得準嗎？</td>
+<td>速度沒問題；零件多時需要聚焦優先、小容差、放大</td>
+<td>判定 &lt; 0.1 ms；書櫃整件入鏡時控制點 71%→84%（聚焦優先），放大 2 倍時 97%</td>
+<td><span class="lv cond">有條件通過</span></td>
+</tr>
+</tbody>
+</table>
+<h2><span class="no">2</span>各項重點</h2>
+<h3>V1　↑↓ 按鍵次數與偏好學習</h3>
+<ul>
+<li>依家具分組驗證（模擬使用者處理一件新家具）：86.8% 的 part 第一個骨架就對，96.2% 最多按 1 次 ↓。</li>
+<li>依類別：M 91%、OB 89%、<strong>SL 53%</strong>、<strong>CA 67%</strong> 第一個就對。</li>
+<li>開發計劃書第 7 節的加權公式只能減少 7～8% 的按鍵次數，因為分類器的機率太集中。</li>
+<li>「最相似的 5 個 part 中有 3 個以上改用同一種方法，就把那種方法排第一」這個做法，在使用者有個人偏好時減少 33%，在使用者同意標註時也不會變差。</li>
+</ul>
+<figure><img src="../validation/results/img/V1_presses_by_class.png"><figcaption><b>圖 1</b>　依類別的按鍵次數分布（依家具分組驗證）。</figcaption></figure>
+
+<h3>V2　相依套件與 Python 3.9</h3>
+<ul>
+<li>所有需要的套件都有 cp39／Windows x64 的現成安裝檔；研究程式 15 支全部可以用 Python 3.9 編譯。</li>
+<li>找出研究程式中要調整的具體行號：開視窗、固定旋轉 90°、CUDA、寫死路徑。</li>
+<li>新注意事項：<strong>模型檔必須用 scikit-learn 1.6.1 訓練</strong>，和執行環境一致。</li>
+</ul>
+<h3>V3　預覽運算效能</h3>
+<ul>
+<li>實際資料：</li>
+<li>每個 part 的頂點數：中位數 48、p95 3,343、最大 90,386。</li>
+<li>每件家具最多 53 個 part、總計 21 萬頂點。</li>
+<li>預覽矩陣運算（16 個控制點）：5 千頂點 0.17 ms、5 萬頂點 2 ms、20 萬頂點 8.8 ms。</li>
+<li>瓶頸：用 Python 逐點寫回，4 萬頂點要 35 ms；用 numpy 重算法向量，4 萬頂點要 10 ms。</li>
+<li>整件家具的預覽權重只占約 33 MB 記憶體。</li>
+</ul>
+<figure><img src="../validation/results/img/V3_preview_perf.png"><figcaption><b>圖 2</b>　拖曳一個 part 時每格的計算時間（雲端 CPU）。藍線為預覽矩陣運算，橘線為法向量重算，紅線為 Python 逐點迴圈。</figcaption></figure>
+
+<h3>V4　.3dm 存檔結構</h3>
+<ul>
+<li>圖層樹、群組、UserString、文件字串、依 Bake 編號找出並取代上次輸出：7 項全部通過。</li>
+<li>建議只存「原物件 ID、方法、控制點、位移」，重開檔案後<strong>延後到點選那個 part 時</strong>才重新 bind。</li>
+</ul>
+<h3>V5　替身核心＋自動驗收測試</h3>
+<ul>
+<li>替身核心實作了全部 F1～F9；在 1.5 萬頂點時 extract 3～134 ms、bind 2～19 ms、deform 小於 1 ms，所以規格書的效能目標做得到。</li>
+<li>10 個故意違反規格的錯誤核心全部被抓到，包括舊研究程式真的出現過的「X 軸 90° 旋轉」「寫死尺寸」「import 時有副作用」。</li>
+<li>規格待釐清 14 項，最重要的是：圓柱類 part 的方向不唯一、OB 上下沒有定義依據、SL 控制點應該是包住輪廓的籠子。</li>
+</ul>
+<h3>V6　RhinoCommon API</h3>
+<ul>
+<li>自訂 Gumball、DisplayConduit、半透明材質、Undo 記錄、背景執行緒、進度條、圖層與群組的 API 都存在。</li>
+<li><code>KeyboardEvent</code> 的簽章是 <code>void (int key)</code>，<strong>沒辦法吃掉按鍵</strong>；Rhino 的方向鍵預設用來旋轉或平移視圖；<code>MouseCallback</code> 沒有滾輪事件。</li>
+<li><code>MeshVertexList</code> 沒有接受 float 陣列的整批寫入方法，所以 <strong>C# 輔助元件是必要的</strong>。</li>
+</ul>
+<h3>V7　點選判定</h3>
+<ul>
+<li>判定時間每次最多 0.08 ms（p95）。</li>
+<li>椅子：控制點 99%、線段 95%。櫃子和書櫃在整件入鏡、容差 6 px 時，控制點 71～80%、線段 53～58%；改用聚焦優先後為 84～92%、76～84%；放大 2 倍後為 97%、89%。</li>
+<li>用點別的 part 的骨架線來切換聚焦，正確率只有 53～71%，建議改成點 mesh 本體。</li>
+</ul>
+<figure><img src="../validation/results/img/V7_picking.png"><figcaption><b>圖 3</b>　所有骨架同時顯示、整件家具入鏡時的點選正確率。虛線為一般判定，實線為聚焦優先。</figcaption></figure>
+
+<h2 class="pb"><span class="no">3</span>對現有文件的建議修改（只列建議，尚未修改）</h2>
+<h3>核心層 API 介面規格書（建議升為 v0.3，API 版本仍維持 1.0.0）</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>章節</th>
+<th>建議</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>第 6 節</td>
+<td>規定旋轉對稱的 part（圓柱、圓盤）主軸不明確時的方向規則</td>
+<td>V5</td>
+</tr>
+<tr>
+<td>2</td>
+<td>第 6 節 OB</td>
+<td>「上方向＝盒子三軸中最接近世界 +Z 的軸」</td>
+<td>V5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>第 6 節 SL</td>
+<td>控制點改為「包住輪廓的籠子，可略大於輪廓，保留尖角」</td>
+<td>V5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>第 6 節 CA</td>
+<td>補上控制點數量範圍，例如 4～12 個</td>
+<td>V5</td>
+</tr>
+<tr>
+<td>5</td>
+<td>7.2</td>
+<td>「每列非零值 ≤ 16」從建議改為必須</td>
+<td>V5、V3</td>
+</tr>
+<tr>
+<td>6</td>
+<td>F4</td>
+<td>Proxy 帶 mesh 指紋，bind 依此判斷是否拋出 BINDING_MISMATCH</td>
+<td>V5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>F1／第 5 節</td>
+<td>固定函式名稱，或在 ApiInfo 加 <code>functions</code> 欄位；另加 <code>max_vertices</code>、scikit-learn 版本</td>
+<td>V5、V2</td>
+</tr>
+<tr>
+<td>8</td>
+<td>第 10 節</td>
+<td>必須提供 <code>initialize(model_path)</code>；模型載入失敗時 extract 仍可使用；附鎖定版本清單</td>
+<td>V5、V2</td>
+</tr>
+<tr>
+<td>9</td>
+<td>F6</td>
+<td>進度與取消使用關鍵字參數 <code>progress=</code>、<code>cancel=</code>；四種方法都要接受</td>
+<td>V5</td>
+</tr>
+<tr>
+<td>10</td>
+<td>第 9 節</td>
+<td>參考規模改為每個 part 15,000 頂點、每件家具 60 個 part、總計 25 萬頂點；上限為單一 part 10 萬頂點</td>
+<td>V3</td>
+</tr>
+<tr>
+<td>11</td>
+<td>F9</td>
+<td>註明外掛預設不把 Binding 存進 .3dm；明確要求「相同輸入重新 bind 結果相同」</td>
+<td>V4</td>
+</tr>
+<tr>
+<td>12</td>
+<td>12.1／12.2</td>
+<td>交付物加入「通過 <code>validation/V5_mock_core/conformance</code> 全部測試」；golden 資料補比對容差</td>
+<td>V5</td>
+</tr>
+<tr>
+<td>13</td>
+<td>第 3、8 節</td>
+<td>四邊面輸入用 INVALID_MESH；控制點含 NaN 時的錯誤碼</td>
+<td>V5</td>
+</tr>
+</tbody>
+</table>
+<h3>外掛層開發計劃書（建議升為 v0.4）</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>章節</th>
+<th>建議</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>P1 技術驗證</td>
+<td>↑↓ 驗證排第一，依「偵測＋自訂訊息 → PageUp／PageDown → 指令列選項」的順序；刪除「Shift＋滾輪」備案</td>
+<td>V6</td>
+</tr>
+<tr>
+<td>2</td>
+<td>P1／架構</td>
+<td>C# 輔助元件（float 陣列 → 頂點）改為必要；驗收標準：9 萬頂點寫回加重繪 &lt; 10 ms</td>
+<td>V6、V3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>P1 驗收</td>
+<td>點選：34 個 part 的書櫃在放大 2 倍時，控制點 ≥ 95%、線段 ≥ 85%</td>
+<td>V7</td>
+</tr>
+<tr>
+<td>4</td>
+<td>P2</td>
+<td>替身核心已完成，時程可以挪給 P1</td>
+<td>V5</td>
+</tr>
+<tr>
+<td>5</td>
+<td>第 6 節 預覽</td>
+<td>時間分配以寫回和顯示為主；拖曳中不重算法向量</td>
+<td>V3</td>
+</tr>
+<tr>
+<td>6</td>
+<td>第 7 節 偏好學習</td>
+<td>改為「相似形狀優先」為主、加權法為輔</td>
+<td>V1</td>
+</tr>
+<tr>
+<td>7</td>
+<td>存檔</td>
+<td>只存控制點與位移，延後重新 bind；列出 UserString 鍵名</td>
+<td>V4</td>
+</tr>
+<tr>
+<td>8</td>
+<td>假設與風險表</td>
+<td>每件家具 30 個 part 改為 60；「↑↓ 接不到」補上原因</td>
+<td>V3、V6</td>
+</tr>
+<tr>
+<td>9</td>
+<td>環境</td>
+<td>附上鎖定版本的 <code>requirements.txt</code></td>
+<td>V2</td>
+</tr>
+</tbody>
+</table>
+<h3>使用者介面討論稿（建議升為 v1.1）</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>章節</th>
+<th>建議</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>點選規則</td>
+<td>聚焦優先；切換聚焦改點 mesh 本體；容差改為控制點 6 px、線段 4～5 px</td>
+<td>V7</td>
+</tr>
+<tr>
+<td>2</td>
+<td>點選規則</td>
+<td>新增「重疊時用 Tab 輪替候選」，並搭配滑鼠移上去時先高亮</td>
+<td>V7</td>
+</tr>
+<tr>
+<td>3</td>
+<td>顯示</td>
+<td>未聚焦的 part 只顯示細骨架線，不顯示控制點</td>
+<td>V7</td>
+</tr>
+<tr>
+<td>4</td>
+<td>快捷鍵</td>
+<td>註明 ↑↓ 實機不可行時改用 PageUp／PageDown，指令列選項永遠可用</td>
+<td>V6</td>
+</tr>
+<tr>
+<td>5</td>
+<td>偏好學習</td>
+<td>文字同步改為「相似形狀優先」</td>
+<td>V1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>5.4 離開但不 Bake</td>
+<td>補上「重開後第一次點某個 part 可能有約半秒準備時間」</td>
+<td>V4</td>
+</tr>
+</tbody>
+</table>
+<p>《Rhino 7 與 Rhino 8 方案比較》v1.1 不需要修改；V2 反而補強了它的論點：Rhino 8 的 Python 3.9 環境可以直接安裝所有核心套件。</p>
+<h2><span class="no">4</span>仍需 Rhino 8 實機驗證的清單（依風險排序，作為 P1 測試清單）</h2>
+<table>
+<thead>
+<tr>
+<th>順序</th>
+<th>風險</th>
+<th>驗證項目</th>
+<th>通過標準</th>
+<th>不通過時的備案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="lv rhino">高</span></td>
+<td><strong>↑↓ 換骨架</strong>：<code>KeyboardEvent</code> 偵測後用 <code>PostCustomMessage</code> 通知 <code>MPD</code> 指令；視圖會不會同時旋轉</td>
+<td>按 ↑↓ 只換骨架，視圖不動</td>
+<td>PageUp／PageDown（暫時設定快捷鍵，離開時還原）→ 指令列「下一種骨架」選項</td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="lv rhino">高</span></td>
+<td><strong>頂點寫回速度</strong>：C# 輔助元件把 float 陣列寫入 Rhino Mesh 並重繪</td>
+<td>9 萬頂點 &lt; 10 ms；常見 part（&lt; 3,400 頂點）&lt; 1 ms</td>
+<td>拖曳中先顯示降採樣 mesh，放開滑鼠再顯示完整結果</td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="lv rhino">中高</span></td>
+<td><strong>整體拖曳 fps</strong>：60 個半透明 part 加全部骨架，同時拖曳一個 part</td>
+<td>≥ 30 fps（目標 60）</td>
+<td>未聚焦的 part 改成線框或降低透明效果</td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="lv cond">中</span></td>
+<td><strong>自訂 Gumball</strong>：拖曳手感、鎖軸、數值輸入；一次放開滑鼠是一個 Undo 步驟</td>
+<td>操作與 Rhino 原生 Gumball 一致</td>
+<td>改用 <code>GetPoint</code> 加約束的簡化拖曳</td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="lv cond">中</span></td>
+<td><strong>點選</strong>：自製判定 vs <code>PickFrustumTest</code>；滑鼠移上去高亮；Tab 輪替</td>
+<td>達到 V7 的驗收標準</td>
+<td>提高聚焦優先權重；強制放大提示</td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="lv cond">中</span></td>
+<td><strong>Python 套件安裝</strong>：在 Rhino 8 安裝 numpy 2.0.2、scipy 1.13.1、scikit-learn 1.6.1，確認和內建套件不衝突</td>
+<td>import 成功，替身核心驗收測試在 Rhino 內通過</td>
+<td>降到相容的版本組合（例如 numpy 1.26）</td>
+</tr>
+<tr>
+<td>7</td>
+<td><span class="lv cond">中</span></td>
+<td><strong>背景執行緒</strong>：CA 在背景計算，<code>InvokeOnUiThread</code> 回到 UI；按 Esc 取消；狀態列進度條</td>
+<td>介面不卡頓、取消後沒有殘留</td>
+<td>改成在 <code>Idle</code> 事件中分段處理</td>
+</tr>
+<tr>
+<td>8</td>
+<td><span class="lv ok">低</span></td>
+<td><strong>Bake</strong>：圖層面板顯示、群組、整次 Bake 一步 Undo、取代上次輸出</td>
+<td>與 V4 的資料結構一致</td>
+<td>—</td>
+</tr>
+<tr>
+<td>9</td>
+<td><span class="lv ok">低</span></td>
+<td><strong>存檔重開</strong>：UserString 讀回、延後 bind、開檔速度</td>
+<td>開檔不變慢；點 part 後約 0.5 秒內可以編輯</td>
+<td>開檔時在背景預先 bind</td>
+</tr>
+<tr>
+<td>10</td>
+<td><span class="lv ok">低</span></td>
+<td><strong>打包</strong>：Yak 套件安裝、相依套件自動安裝</td>
+<td>在乾淨的 Rhino 8 上一次安裝成功</td>
+<td>提供離線安裝檔</td>
+</tr>
+</tbody>
+</table>
+<h2><span class="no">5</span>限制</h2>
+<ul>
+<li>所有驗證都在沒有 Rhino 的雲端環境進行。效能數字來自雲端 Xeon 2.1 GHz，只能當量級參考。</li>
+<li>V1 的分類器是用研究資料重新訓練的離線估計，正式模型由核心層提供。</li>
+<li>V5 和 V7 使用合成形狀與替身核心的骨架，骨架品質不代表研究成果。</li>
+<li>V6 只確認 API 存在，沒有實際執行。</li>
+<li>沒有查閱 McNeel 官方範例程式：這個雲端環境只被授權存取本專案的 repo。</li>
+</ul>
+<h2>附錄：結果檔清單</h2>
+<table class="keep">
+<thead>
+<tr>
+<th>項目</th>
+<th>報告</th>
+<th>程式與原始結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1</td>
+<td><code>docs/validation/results/V1_cycle_presses.md</code></td>
+<td><code>validation/V1_cycle_presses/</code></td>
+</tr>
+<tr>
+<td>V2</td>
+<td><code>docs/validation/results/V2_dependencies.md</code></td>
+<td><code>validation/V2_dependencies/</code>（含 <code>requirements_core_py39.txt</code>）</td>
+</tr>
+<tr>
+<td>V3</td>
+<td><code>docs/validation/results/V3_preview_perf.md</code></td>
+<td><code>validation/V3_preview_perf/</code></td>
+</tr>
+<tr>
+<td>V4</td>
+<td><code>docs/validation/results/V4_3dm_storage.md</code></td>
+<td><code>validation/V4_3dm_storage/</code></td>
+</tr>
+<tr>
+<td>V5</td>
+<td><code>docs/validation/results/V5_mock_core.md</code></td>
+<td><code>validation/V5_mock_core/</code>（替身核心、驗收測試、錯誤核心、README）</td>
+</tr>
+<tr>
+<td>V6</td>
+<td><code>docs/validation/results/V6_rhinocommon_api.md</code></td>
+<td><code>validation/V6_rhinocommon_api/</code></td>
+</tr>
+<tr>
+<td>V7</td>
+<td><code>docs/validation/results/V7_picking.md</code></td>
+<td><code>validation/V7_picking/</code></td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
