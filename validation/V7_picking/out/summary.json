@@ -1,0 +1,196 @@
+{
+ "chair (9 parts)|4": {
+  "point": {
+   "global": 0.9870689655172413,
+   "focus_first": 0.9899425287356322
+  },
+  "segment": {
+   "global": 0.9100775193798449,
+   "focus_first": 0.9627906976744186
+  },
+  "face": {
+   "global": 0.8125,
+   "focus_first": 0.8541666666666666
+  },
+  "focus_switch": 0.9333333333333333,
+  "ambiguous_point": 0.031609195402298854
+ },
+ "chair (9 parts)|6": {
+  "point": {
+   "global": 0.9827586206896551,
+   "focus_first": 0.9870689655172413
+  },
+  "segment": {
+   "global": 0.8637110016420362,
+   "focus_first": 0.9474548440065681
+  },
+  "face": {
+   "global": 0.8125,
+   "focus_first": 0.875
+  },
+  "focus_switch": 0.8981937602627258,
+  "ambiguous_point": 0.041666666666666664
+ },
+ "chair (9 parts)|8": {
+  "point": {
+   "global": 0.9698275862068966,
+   "focus_first": 0.985632183908046
+  },
+  "segment": {
+   "global": 0.8307692307692308,
+   "focus_first": 0.9316239316239316
+  },
+  "face": {
+   "global": 0.5416666666666666,
+   "focus_first": 0.5833333333333334
+  },
+  "focus_switch": 0.882051282051282,
+  "ambiguous_point": 0.05459770114942529
+ },
+ "chair (9 parts)|10": {
+  "point": {
+   "global": 0.9425287356321839,
+   "focus_first": 0.9712643678160919
+  },
+  "segment": {
+   "global": 0.7989130434782609,
+   "focus_first": 0.927536231884058
+  },
+  "face": {
+   "global": 0.4166666666666667,
+   "focus_first": 0.4375
+  },
+  "focus_switch": 0.8333333333333334,
+  "ambiguous_point": 0.07327586206896551
+ },
+ "cabinet (20 parts)|4": {
+  "point": {
+   "global": 0.8368055555555556,
+   "focus_first": 0.9328703703703703
+  },
+  "segment": {
+   "global": 0.628140703517588,
+   "focus_first": 0.8484087102177554
+  },
+  "face": {
+   "global": 0.5043478260869565,
+   "focus_first": 0.8434782608695652
+  },
+  "focus_switch": 0.6909547738693468,
+  "ambiguous_point": 0.29976851851851855
+ },
+ "cabinet (20 parts)|6": {
+  "point": {
+   "global": 0.7962962962962963,
+   "focus_first": 0.9155092592592593
+  },
+  "segment": {
+   "global": 0.5754385964912281,
+   "focus_first": 0.8377192982456141
+  },
+  "face": {
+   "global": 0.36363636363636365,
+   "focus_first": 0.6181818181818182
+  },
+  "focus_switch": 0.6280701754385964,
+  "ambiguous_point": 0.3559027777777778
+ },
+ "cabinet (20 parts)|8": {
+  "point": {
+   "global": 0.7476851851851852,
+   "focus_first": 0.8836805555555556
+  },
+  "segment": {
+   "global": 0.5403508771929825,
+   "focus_first": 0.7929824561403509
+  },
+  "face": {
+   "global": 0.3611111111111111,
+   "focus_first": 0.5185185185185185
+  },
+  "focus_switch": 0.5903508771929824,
+  "ambiguous_point": 0.3923611111111111
+ },
+ "cabinet (20 parts)|10": {
+  "point": {
+   "global": 0.703125,
+   "focus_first": 0.8587962962962963
+  },
+  "segment": {
+   "global": 0.45478723404255317,
+   "focus_first": 0.7562056737588653
+  },
+  "face": {
+   "global": 0.26785714285714285,
+   "focus_first": 0.45535714285714285
+  },
+  "focus_switch": 0.5310283687943262,
+  "ambiguous_point": 0.4045138888888889
+ },
+ "bookshelf (34 parts)|4": {
+  "point": {
+   "global": 0.7605013550135501,
+   "focus_first": 0.8892276422764228
+  },
+  "segment": {
+   "global": 0.5900086132644272,
+   "focus_first": 0.7950043066322137
+  },
+  "face": {
+   "global": 0.5875706214689266,
+   "focus_first": 0.7966101694915254
+  },
+  "focus_switch": 0.7136089577950043,
+  "ambiguous_point": 0.43462059620596205
+ },
+ "bookshelf (34 parts)|6": {
+  "point": {
+   "global": 0.7073170731707317,
+   "focus_first": 0.8434959349593496
+  },
+  "segment": {
+   "global": 0.5287049399198932,
+   "focus_first": 0.7552291944815309
+  },
+  "face": {
+   "global": 0.5280898876404494,
+   "focus_first": 0.7303370786516854
+  },
+  "focus_switch": 0.6706720071206053,
+  "ambiguous_point": 0.4955962059620596
+ },
+ "bookshelf (34 parts)|8": {
+  "point": {
+   "global": 0.6483739837398373,
+   "focus_first": 0.7981029810298103
+  },
+  "segment": {
+   "global": 0.46638655462184875,
+   "focus_first": 0.7264239028944911
+  },
+  "face": {
+   "global": 0.39325842696629215,
+   "focus_first": 0.6910112359550562
+  },
+  "focus_switch": 0.6181139122315593,
+  "ambiguous_point": 0.5223577235772358
+ },
+ "bookshelf (34 parts)|10": {
+  "point": {
+   "global": 0.6056910569105691,
+   "focus_first": 0.7642276422764228
+  },
+  "segment": {
+   "global": 0.4199810606060606,
+   "focus_first": 0.7017045454545454
+  },
+  "face": {
+   "global": 0.3,
+   "focus_first": 0.6611111111111111
+  },
+  "focus_switch": 0.5785984848484849,
+  "ambiguous_point": 0.5426829268292683
+ },
+ "pick_ms_median_max": 0.028601999986221927,
+ "pick_ms_p95_max": 0.0842976999933853
+}

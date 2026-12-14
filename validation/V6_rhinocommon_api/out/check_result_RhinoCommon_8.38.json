@@ -1,0 +1,865 @@
+{
+ "members_in_xml": 18924,
+ "checks": [
+  {
+   "group": "鍵盤",
+   "api": "E:Rhino.RhinoApp.KeyboardEvent",
+   "purpose": "全域鍵盤事件（↑↓ 攔截候選 A）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "E:Rhino.RhinoApp.KeyboardEvent"
+   ]
+  },
+  {
+   "group": "鍵盤",
+   "api": "T:Rhino.RhinoApp.KeyboardHookEvent",
+   "purpose": "KeyboardEvent 的委派型別",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "T:Rhino.RhinoApp.KeyboardHookEvent"
+   ]
+  },
+  {
+   "group": "鍵盤",
+   "api": "M:Rhino.Input.Custom.GetBaseClass.AcceptCustomMessage",
+   "purpose": "Get 指令接受自訂訊息（候選 B）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Input.Custom.GetBaseClass.AcceptCustomMessage(System.Boolean)"
+   ]
+  },
+  {
+   "group": "鍵盤",
+   "api": "M:Rhino.Input.Custom.GetBaseClass.PostCustomMessage",
+   "purpose": "從事件送訊息給進行中的 Get",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Input.Custom.GetBaseClass.PostCustomMessage(System.Object)"
+   ]
+  },
+  {
+   "group": "鍵盤",
+   "api": "M:Rhino.Input.Custom.GetBaseClass.AddOption",
+   "purpose": "指令列選項（候選 C：可點的「下一種骨架」）",
+   "found": true,
+   "count": 6,
+   "examples": [
+    "M:Rhino.Input.Custom.GetBaseClass.AddOption(Rhino.UI.LocalizeStringPair)",
+    "M:Rhino.Input.Custom.GetBaseClass.AddOption(Rhino.UI.LocalizeStringPair,Rhino.UI.LocalizeStringPair)",
+    "M:Rhino.Input.Custom.GetBaseClass.AddOption(Rhino.UI.LocalizeStringPair,Rhino.UI.LocalizeStringPair,System.Boolean)",
+    "M:Rhino.Input.Custom.GetBaseClass.AddOption(System.String)"
+   ]
+  },
+  {
+   "group": "鍵盤",
+   "api": "M:Rhino.Input.Custom.GetBaseClass.AcceptNothing",
+   "purpose": "Enter 完成",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Input.Custom.GetBaseClass.AcceptNothing(System.Boolean)"
+   ]
+  },
+  {
+   "group": "鍵盤",
+   "api": "M:Rhino.Input.Custom.GetBaseClass.AcceptString",
+   "purpose": "接受鍵入字串（候選 D）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Input.Custom.GetBaseClass.AcceptString(System.Boolean)"
+   ]
+  },
+  {
+   "group": "鍵盤",
+   "api": "M:Rhino.Input.Custom.GetBaseClass.AcceptNumber",
+   "purpose": "接受數字輸入",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Input.Custom.GetBaseClass.AcceptNumber(System.Boolean,System.Boolean)"
+   ]
+  },
+  {
+   "group": "鍵盤",
+   "api": "M:Rhino.UI.RhinoEtoApp",
+   "purpose": "Eto 主視窗相關（候選 E：Eto 層級攔截）",
+   "found": false,
+   "count": 0,
+   "examples": []
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "T:Rhino.Input.Custom.GetPoint",
+   "purpose": "自訂拖曳指令",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "T:Rhino.Input.Custom.GetPoint"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "M:Rhino.Input.Custom.GetPoint.OnMouseMove",
+   "purpose": "拖曳中逐格事件",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Input.Custom.GetPoint.OnMouseMove(Rhino.Input.Custom.GetPointMouseEventArgs)"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "M:Rhino.Input.Custom.GetPoint.OnDynamicDraw",
+   "purpose": "拖曳中繪製預覽",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Input.Custom.GetPoint.OnDynamicDraw(Rhino.Input.Custom.GetPointDrawEventArgs)"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "E:Rhino.Input.Custom.GetPoint.MouseMove",
+   "purpose": "拖曳事件（事件版）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "E:Rhino.Input.Custom.GetPoint.MouseMove"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "E:Rhino.Input.Custom.GetPoint.DynamicDraw",
+   "purpose": "預覽繪製（事件版）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "E:Rhino.Input.Custom.GetPoint.DynamicDraw"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "M:Rhino.Input.Custom.GetPoint.SetBasePoint",
+   "purpose": "拖曳基準點",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Input.Custom.GetPoint.SetBasePoint(Rhino.Geometry.Point3d,System.Boolean)"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "M:Rhino.Input.Custom.GetPoint.Constrain",
+   "purpose": "鎖軸／平面約束",
+   "found": true,
+   "count": 11,
+   "examples": [
+    "M:Rhino.Input.Custom.GetPoint.Constrain(Rhino.Geometry.Arc)",
+    "M:Rhino.Input.Custom.GetPoint.Constrain(Rhino.Geometry.Brep,System.Int32,System.Int32,System.Boolean)",
+    "M:Rhino.Input.Custom.GetPoint.Constrain(Rhino.Geometry.Circle)",
+    "M:Rhino.Input.Custom.GetPoint.Constrain(Rhino.Geometry.Curve,System.Boolean)"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "T:Rhino.Input.Custom.GetObject",
+   "purpose": "框選 parts",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "T:Rhino.Input.Custom.GetObject"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "P:Rhino.Input.Custom.GetObject.GeometryFilter",
+   "purpose": "只選 mesh",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "P:Rhino.Input.Custom.GetObject.GeometryFilter"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "T:Rhino.UI.MouseCallback",
+   "purpose": "全域滑鼠事件（hover 高亮）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "T:Rhino.UI.MouseCallback"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "M:Rhino.UI.MouseCallback.OnMouseMove",
+   "purpose": "hover",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.UI.MouseCallback.OnMouseMove(Rhino.UI.MouseCallbackEventArgs)"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "M:Rhino.UI.MouseCallback.OnMouseDown",
+   "purpose": "點選",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.UI.MouseCallback.OnMouseDown(Rhino.UI.MouseCallbackEventArgs)"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "T:Rhino.Input.Custom.PickContext",
+   "purpose": "Rhino 內建點選判定",
+   "found": true,
+   "count": 3,
+   "examples": [
+    "T:Rhino.Input.Custom.PickContext",
+    "T:Rhino.Input.Custom.PickContext.MeshHitFlag",
+    "T:Rhino.Input.Custom.PickContext.MeshPickStyle"
+   ]
+  },
+  {
+   "group": "選取與拖曳",
+   "api": "M:Rhino.Input.Custom.PickContext.PickFrustumTest",
+   "purpose": "點／線／面的點選測試",
+   "found": true,
+   "count": 9,
+   "examples": [
+    "M:Rhino.Input.Custom.PickContext.PickFrustumTest(Rhino.Geometry.BezierCurve,System.Double@,System.Double@,System.Double@)",
+    "M:Rhino.Input.Custom.PickContext.PickFrustumTest(Rhino.Geometry.BoundingBox,System.Boolean@)",
+    "M:Rhino.Input.Custom.PickContext.PickFrustumTest(Rhino.Geometry.Line,System.Double@,System.Double@,System.Double@)",
+    "M:Rhino.Input.Custom.PickContext.PickFrustumTest(Rhino.Geometry.Mesh,Rhino.Input.Custom.PickContext.MeshPickStyle,Rhino.Geometry.Point3d@,Rhino.Geometry.Point2d@,Rhino.Geometry.Point2d@,System.Double@,System.Double@,Rhino.Input.Custom.PickContext.MeshHitFlag@,System.Int32@)"
+   ]
+  },
+  {
+   "group": "Gumball",
+   "api": "T:Rhino.UI.Gumball.GumballObject",
+   "purpose": "Gumball 本體",
+   "found": false,
+   "count": 0,
+   "examples": []
+  },
+  {
+   "group": "Gumball",
+   "api": "T:Rhino.UI.Gumball.GumballDisplayConduit",
+   "purpose": "Gumball 顯示與拖曳",
+   "found": false,
+   "count": 0,
+   "examples": []
+  },
+  {
+   "group": "Gumball",
+   "api": "M:Rhino.UI.Gumball.GumballDisplayConduit.PickGumball",
+   "purpose": "點到 Gumball 的哪一軸",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.UI.Gumball.GumballDisplayConduit.PickGumball(Rhino.Input.Custom.PickContext,Rhino.Input.Custom.GetPoint)"
+   ]
+  },
+  {
+   "group": "Gumball",
+   "api": "M:Rhino.UI.Gumball.GumballDisplayConduit.UpdateGumball",
+   "purpose": "拖曳中更新",
+   "found": true,
+   "count": 2,
+   "examples": [
+    "M:Rhino.UI.Gumball.GumballDisplayConduit.UpdateGumball(Rhino.Geometry.Plane)",
+    "M:Rhino.UI.Gumball.GumballDisplayConduit.UpdateGumball(Rhino.Geometry.Point3d,Rhino.Geometry.Line)"
+   ]
+  },
+  {
+   "group": "Gumball",
+   "api": "P:Rhino.UI.Gumball.GumballDisplayConduit.TotalTransform",
+   "purpose": "拖曳累積的變換",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "P:Rhino.UI.Gumball.GumballDisplayConduit.TotalTransform"
+   ]
+  },
+  {
+   "group": "Gumball",
+   "api": "T:Rhino.UI.Gumball.GumballPickResult",
+   "purpose": "點選結果",
+   "found": false,
+   "count": 0,
+   "examples": []
+  },
+  {
+   "group": "Gumball",
+   "api": "T:Rhino.UI.Gumball.GumballAppearanceSettings",
+   "purpose": "外觀（只顯示移動軸）",
+   "found": false,
+   "count": 0,
+   "examples": []
+  },
+  {
+   "group": "顯示",
+   "api": "T:Rhino.Display.DisplayConduit",
+   "purpose": "自訂顯示（骨架線、半透明 mesh）",
+   "found": false,
+   "count": 0,
+   "examples": []
+  },
+  {
+   "group": "顯示",
+   "api": "M:Rhino.Display.DisplayConduit.CalculateBoundingBox",
+   "purpose": "顯示範圍",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Display.DisplayConduit.CalculateBoundingBox(Rhino.Display.CalculateBoundingBoxEventArgs)"
+   ]
+  },
+  {
+   "group": "顯示",
+   "api": "M:Rhino.Display.DisplayConduit.PostDrawObjects",
+   "purpose": "在物件後繪製",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Display.DisplayConduit.PostDrawObjects(Rhino.Display.DrawEventArgs)"
+   ]
+  },
+  {
+   "group": "顯示",
+   "api": "M:Rhino.Display.DisplayConduit.DrawForeground",
+   "purpose": "前景繪製（控制點、●○○）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Display.DisplayConduit.DrawForeground(Rhino.Display.DrawEventArgs)"
+   ]
+  },
+  {
+   "group": "顯示",
+   "api": "M:Rhino.Display.DisplayPipeline.DrawMeshShaded",
+   "purpose": "畫半透明 mesh",
+   "found": true,
+   "count": 3,
+   "examples": [
+    "M:Rhino.Display.DisplayPipeline.DrawMeshShaded(Rhino.Geometry.Mesh,Rhino.Display.DisplayMaterial)",
+    "M:Rhino.Display.DisplayPipeline.DrawMeshShaded(Rhino.Geometry.Mesh,Rhino.Display.DisplayMaterial,System.Collections.Generic.IEnumerable{System.Int32})",
+    "M:Rhino.Display.DisplayPipeline.DrawMeshShaded(Rhino.Geometry.Mesh,Rhino.Display.DisplayMaterial,System.Int32[])"
+   ]
+  },
+  {
+   "group": "顯示",
+   "api": "M:Rhino.Display.DisplayPipeline.DrawLines",
+   "purpose": "整批畫骨架線",
+   "found": true,
+   "count": 3,
+   "examples": [
+    "M:Rhino.Display.DisplayPipeline.DrawLines(Rhino.Geometry.Line[],Rhino.Display.DisplayPen)",
+    "M:Rhino.Display.DisplayPipeline.DrawLines(System.Collections.Generic.IEnumerable{Rhino.Geometry.Line},System.Drawing.Color)",
+    "M:Rhino.Display.DisplayPipeline.DrawLines(System.Collections.Generic.IEnumerable{Rhino.Geometry.Line},System.Drawing.Color,System.Int32)"
+   ]
+  },
+  {
+   "group": "顯示",
+   "api": "M:Rhino.Display.DisplayPipeline.DrawPoints",
+   "purpose": "整批畫控制點",
+   "found": true,
+   "count": 5,
+   "examples": [
+    "M:Rhino.Display.DisplayPipeline.DrawPoints(Rhino.Display.DisplayPointSet)",
+    "M:Rhino.Display.DisplayPipeline.DrawPoints(Rhino.Display.DisplayPointSet,Rhino.Display.DisplayPointAttributes,Rhino.Display.DisplayPointAttributes)",
+    "M:Rhino.Display.DisplayPipeline.DrawPoints(System.Collections.Generic.IEnumerable{Rhino.Geometry.Point3d},Rhino.Display.PointStyle,System.Drawing.Color,System.Drawing.Color,System.Single,System.Single,System.Single,System.Single,System.Boolean,System.Boolean)",
+    "M:Rhino.Display.DisplayPipeline.DrawPoints(System.Collections.Generic.IEnumerable{Rhino.Geometry.Point3d},Rhino.Display.PointStyle,System.Int32,System.Drawing.Color)"
+   ]
+  },
+  {
+   "group": "顯示",
+   "api": "M:Rhino.Display.DisplayPipeline.Draw2dText",
+   "purpose": "畫 ●○○ 位置指示",
+   "found": true,
+   "count": 6,
+   "examples": [
+    "M:Rhino.Display.DisplayPipeline.Draw2dText(System.String,System.Drawing.Color,Rhino.Geometry.Point2d,System.Boolean)",
+    "M:Rhino.Display.DisplayPipeline.Draw2dText(System.String,System.Drawing.Color,Rhino.Geometry.Point2d,System.Boolean,System.Int32)",
+    "M:Rhino.Display.DisplayPipeline.Draw2dText(System.String,System.Drawing.Color,Rhino.Geometry.Point2d,System.Boolean,System.Int32,System.String)",
+    "M:Rhino.Display.DisplayPipeline.Draw2dText(System.String,System.Drawing.Color,Rhino.Geometry.Point3d,System.Boolean)"
+   ]
+  },
+  {
+   "group": "顯示",
+   "api": "P:Rhino.Display.DisplayMaterial.Transparency",
+   "purpose": "透明度",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "P:Rhino.Display.DisplayMaterial.Transparency"
+   ]
+  },
+  {
+   "group": "顯示",
+   "api": "T:Rhino.Display.CustomDisplay",
+   "purpose": "簡易自訂顯示",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "T:Rhino.Display.CustomDisplay"
+   ]
+  },
+  {
+   "group": "顯示",
+   "api": "M:Rhino.RhinoDoc.Views.Redraw",
+   "purpose": "重繪",
+   "found": false,
+   "count": 0,
+   "examples": []
+  },
+  {
+   "group": "顯示",
+   "api": "T:Rhino.Display.DisplayBitmap",
+   "purpose": "（備用）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "T:Rhino.Display.DisplayBitmap"
+   ]
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Geometry.Collections.MeshVertexList.SetVertex",
+   "purpose": "逐點設定頂點",
+   "found": true,
+   "count": 5,
+   "examples": [
+    "M:Rhino.Geometry.Collections.MeshVertexList.SetVertex(System.Int32,Rhino.Geometry.Point3d)",
+    "M:Rhino.Geometry.Collections.MeshVertexList.SetVertex(System.Int32,Rhino.Geometry.Point3f)",
+    "M:Rhino.Geometry.Collections.MeshVertexList.SetVertex(System.Int32,System.Double,System.Double,System.Double)",
+    "M:Rhino.Geometry.Collections.MeshVertexList.SetVertex(System.Int32,System.Double,System.Double,System.Double,System.Boolean)"
+   ]
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Geometry.Collections.MeshVertexList.AddVertices",
+   "purpose": "整批加入頂點",
+   "found": true,
+   "count": 2,
+   "examples": [
+    "M:Rhino.Geometry.Collections.MeshVertexList.AddVertices(System.Collections.Generic.IEnumerable{Rhino.Geometry.Point3d})",
+    "M:Rhino.Geometry.Collections.MeshVertexList.AddVertices(System.Collections.Generic.IEnumerable{Rhino.Geometry.Point3f})"
+   ]
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Geometry.Collections.MeshVertexList.ToFloatArray",
+   "purpose": "整批讀出 float 陣列",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Geometry.Collections.MeshVertexList.ToFloatArray"
+   ]
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Geometry.Collections.MeshVertexList.ToPoint3dArray",
+   "purpose": "整批讀出",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Geometry.Collections.MeshVertexList.ToPoint3dArray"
+   ]
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Geometry.Collections.MeshVertexList.UseDoublePrecisionVertices",
+   "purpose": "雙精度頂點",
+   "found": false,
+   "count": 0,
+   "examples": []
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Geometry.Collections.MeshVertexList.Destroy",
+   "purpose": "清空頂點（整批替換用）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Geometry.Collections.MeshVertexList.Destroy"
+   ]
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Geometry.Collections.MeshVertexList.Clear",
+   "purpose": "清空頂點",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Geometry.Collections.MeshVertexList.Clear"
+   ]
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Geometry.Mesh.CreateFromArrays",
+   "purpose": "整批從陣列建立 mesh（若存在）",
+   "found": false,
+   "count": 0,
+   "examples": []
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Geometry.Collections.MeshVertexNormalList.ComputeNormals",
+   "purpose": "重算法向量",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Geometry.Collections.MeshVertexNormalList.ComputeNormals"
+   ]
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Geometry.Mesh.RebuildNormals",
+   "purpose": "重建法向量",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Geometry.Mesh.RebuildNormals"
+   ]
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Geometry.Collections.MeshFaceList.AddFaces",
+   "purpose": "整批加入面",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.Geometry.Collections.MeshFaceList.AddFaces(System.Collections.Generic.IEnumerable{Rhino.Geometry.MeshFace})"
+   ]
+  },
+  {
+   "group": "Mesh 寫回",
+   "api": "M:Rhino.Runtime.InteropWrappers",
+   "purpose": "原生陣列包裝",
+   "found": true,
+   "count": 306,
+   "examples": [
+    "M:Rhino.Runtime.InteropWrappers.ArrayOfTArrayMarshal.Create``1(System.Collections.Generic.IEnumerable{System.Collections.Generic.IEnumerable{``0}},Rhino.Runtime.InteropWrappers.NullItemsResponse)",
+    "M:Rhino.Runtime.InteropWrappers.ArrayOfTArrayMarshal`1.#ctor(System.Collections.Generic.IEnumerable{System.Collections.Generic.IEnumerable{`0}},Rhino.Runtime.InteropWrappers.NullItemsResponse)",
+    "M:Rhino.Runtime.InteropWrappers.ClassArrayCurveRegion.#ctor",
+    "M:Rhino.Runtime.InteropWrappers.ClassArrayCurveRegion.ConstPointer"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "T:Rhino.DocObjects.Tables.LayerTable",
+   "purpose": "圖層",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "T:Rhino.DocObjects.Tables.LayerTable.LayerType"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.DocObjects.Tables.LayerTable.Add",
+   "purpose": "新增圖層",
+   "found": true,
+   "count": 3,
+   "examples": [
+    "M:Rhino.DocObjects.Tables.LayerTable.Add",
+    "M:Rhino.DocObjects.Tables.LayerTable.Add(Rhino.DocObjects.Layer)",
+    "M:Rhino.DocObjects.Tables.LayerTable.Add(System.String,System.Drawing.Color)"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.DocObjects.Tables.LayerTable.FindByFullPath",
+   "purpose": "依完整路徑找圖層",
+   "found": true,
+   "count": 2,
+   "examples": [
+    "M:Rhino.DocObjects.Tables.LayerTable.FindByFullPath(System.String,System.Boolean)",
+    "M:Rhino.DocObjects.Tables.LayerTable.FindByFullPath(System.String,System.Int32)"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "P:Rhino.DocObjects.Layer.ParentLayerId",
+   "purpose": "子圖層",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "P:Rhino.DocObjects.Layer.ParentLayerId"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "T:Rhino.DocObjects.Tables.GroupTable",
+   "purpose": "群組",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "T:Rhino.DocObjects.Tables.GroupTable"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.DocObjects.Tables.GroupTable.Add",
+   "purpose": "新增群組",
+   "found": true,
+   "count": 4,
+   "examples": [
+    "M:Rhino.DocObjects.Tables.GroupTable.Add",
+    "M:Rhino.DocObjects.Tables.GroupTable.Add(System.Collections.Generic.IEnumerable{System.Guid})",
+    "M:Rhino.DocObjects.Tables.GroupTable.Add(System.String)",
+    "M:Rhino.DocObjects.Tables.GroupTable.Add(System.String,System.Collections.Generic.IEnumerable{System.Guid})"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.DocObjects.ObjectAttributes.AddToGroup",
+   "purpose": "物件加入群組",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.DocObjects.ObjectAttributes.AddToGroup(System.Int32)"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.DocObjects.ObjectAttributes.SetUserString",
+   "purpose": "物件 UserString",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.DocObjects.ObjectAttributes.SetUserString(System.String,System.String)"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.Collections.ArchivableDictionary",
+   "purpose": "二進位 UserData 容器",
+   "found": true,
+   "count": 111,
+   "examples": [
+    "M:Rhino.Collections.ArchivableDictionary.#ctor",
+    "M:Rhino.Collections.ArchivableDictionary.#ctor(Rhino.DocObjects.Custom.UserData)",
+    "M:Rhino.Collections.ArchivableDictionary.#ctor(System.Int32)",
+    "M:Rhino.Collections.ArchivableDictionary.#ctor(System.Int32,System.String)"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "T:Rhino.DocObjects.Custom.UserData",
+   "purpose": "自訂 UserData（二進位存檔）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "T:Rhino.DocObjects.Custom.UserData"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "P:Rhino.RhinoDoc.Strings",
+   "purpose": "文件字串（DocumentUserText）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "P:Rhino.RhinoDoc.Strings"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.DocObjects.Tables.StringTable.SetString",
+   "purpose": "設定文件字串",
+   "found": true,
+   "count": 2,
+   "examples": [
+    "M:Rhino.DocObjects.Tables.StringTable.SetString(System.String,System.String)",
+    "M:Rhino.DocObjects.Tables.StringTable.SetString(System.String,System.String,System.String)"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.DocObjects.Tables.ObjectTable.Hide",
+   "purpose": "隱藏原始 part",
+   "found": true,
+   "count": 6,
+   "examples": [
+    "M:Rhino.DocObjects.Tables.ObjectTable.Hide(Rhino.DocObjects.ObjRef,System.Boolean)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.Hide(Rhino.DocObjects.ObjRef,System.Boolean,System.String)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.Hide(Rhino.DocObjects.RhinoObject,System.Boolean)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.Hide(Rhino.DocObjects.RhinoObject,System.Boolean,System.String)"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.DocObjects.Tables.ObjectTable.Show",
+   "purpose": "顯示原始 part",
+   "found": true,
+   "count": 3,
+   "examples": [
+    "M:Rhino.DocObjects.Tables.ObjectTable.Show(Rhino.DocObjects.ObjRef,System.Boolean)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.Show(Rhino.DocObjects.RhinoObject,System.Boolean)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.Show(System.Guid,System.Boolean)"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.DocObjects.Tables.ObjectTable.AddMesh",
+   "purpose": "Bake mesh",
+   "found": true,
+   "count": 4,
+   "examples": [
+    "M:Rhino.DocObjects.Tables.ObjectTable.AddMesh(Rhino.Geometry.Mesh)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.AddMesh(Rhino.Geometry.Mesh,Rhino.DocObjects.ObjectAttributes)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.AddMesh(Rhino.Geometry.Mesh,Rhino.DocObjects.ObjectAttributes,Rhino.DocObjects.HistoryRecord,System.Boolean)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.AddMesh(Rhino.Geometry.Mesh,Rhino.DocObjects.ObjectAttributes,Rhino.DocObjects.HistoryRecord,System.Boolean,System.Boolean)"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.DocObjects.Tables.ObjectTable.Replace",
+   "purpose": "取代物件幾何",
+   "found": true,
+   "count": 39,
+   "examples": [
+    "M:Rhino.DocObjects.Tables.ObjectTable.Replace(Rhino.DocObjects.ObjRef,Rhino.DocObjects.RhinoObject)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.Replace(Rhino.DocObjects.ObjRef,Rhino.Geometry.Arc)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.Replace(Rhino.DocObjects.ObjRef,Rhino.Geometry.Brep)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.Replace(Rhino.DocObjects.ObjRef,Rhino.Geometry.Brep,System.Boolean)"
+   ]
+  },
+  {
+   "group": "Bake／文件",
+   "api": "M:Rhino.DocObjects.Tables.ObjectTable.Delete",
+   "purpose": "刪除上次 Bake",
+   "found": true,
+   "count": 7,
+   "examples": [
+    "M:Rhino.DocObjects.Tables.ObjectTable.Delete(Rhino.DocObjects.ObjRef,System.Boolean)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.Delete(Rhino.DocObjects.ObjRef,System.Boolean,System.Boolean)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.Delete(Rhino.DocObjects.RhinoObject)",
+    "M:Rhino.DocObjects.Tables.ObjectTable.Delete(Rhino.DocObjects.RhinoObject,System.Boolean)"
+   ]
+  },
+  {
+   "group": "Undo",
+   "api": "M:Rhino.RhinoDoc.BeginUndoRecord",
+   "purpose": "開始一個 Undo 步驟",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.RhinoDoc.BeginUndoRecord(System.String)"
+   ]
+  },
+  {
+   "group": "Undo",
+   "api": "M:Rhino.RhinoDoc.EndUndoRecord",
+   "purpose": "結束 Undo 步驟",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.RhinoDoc.EndUndoRecord(System.UInt32)"
+   ]
+  },
+  {
+   "group": "Undo",
+   "api": "M:Rhino.RhinoDoc.AddCustomUndoEvent",
+   "purpose": "自訂 Undo（外掛狀態）",
+   "found": true,
+   "count": 2,
+   "examples": [
+    "M:Rhino.RhinoDoc.AddCustomUndoEvent(System.String,System.EventHandler{Rhino.Commands.CustomUndoEventArgs})",
+    "M:Rhino.RhinoDoc.AddCustomUndoEvent(System.String,System.EventHandler{Rhino.Commands.CustomUndoEventArgs},System.Object)"
+   ]
+  },
+  {
+   "group": "Undo",
+   "api": "E:Rhino.RhinoDoc.BeginOpenDocument",
+   "purpose": "開檔事件（還原編輯狀態）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "E:Rhino.RhinoDoc.BeginOpenDocument"
+   ]
+  },
+  {
+   "group": "Undo",
+   "api": "E:Rhino.RhinoDoc.EndOpenDocument",
+   "purpose": "開檔完成",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "E:Rhino.RhinoDoc.EndOpenDocument"
+   ]
+  },
+  {
+   "group": "Undo",
+   "api": "E:Rhino.RhinoDoc.BeginSaveDocument",
+   "purpose": "存檔事件（寫入編輯狀態）",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "E:Rhino.RhinoDoc.BeginSaveDocument"
+   ]
+  },
+  {
+   "group": "執行緒",
+   "api": "M:Rhino.RhinoApp.InvokeOnUiThread",
+   "purpose": "背景萃取完成後回到 UI 執行緒",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "M:Rhino.RhinoApp.InvokeOnUiThread(System.Delegate,System.Object[])"
+   ]
+  },
+  {
+   "group": "執行緒",
+   "api": "E:Rhino.RhinoApp.Idle",
+   "purpose": "閒置時處理背景結果",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "E:Rhino.RhinoApp.Idle"
+   ]
+  },
+  {
+   "group": "執行緒",
+   "api": "M:Rhino.UI.StatusBar.UpdateProgressMeter",
+   "purpose": "狀態列進度條（CA）",
+   "found": true,
+   "count": 4,
+   "examples": [
+    "M:Rhino.UI.StatusBar.UpdateProgressMeter(System.Int32,System.Boolean)",
+    "M:Rhino.UI.StatusBar.UpdateProgressMeter(System.String,System.Int32,System.Boolean)",
+    "M:Rhino.UI.StatusBar.UpdateProgressMeter(System.UInt32,System.Int32,System.Boolean)",
+    "M:Rhino.UI.StatusBar.UpdateProgressMeter(System.UInt32,System.String,System.Int32,System.Boolean)"
+   ]
+  },
+  {
+   "group": "執行緒",
+   "api": "M:Rhino.UI.StatusBar.ShowProgressMeter",
+   "purpose": "顯示進度條",
+   "found": true,
+   "count": 2,
+   "examples": [
+    "M:Rhino.UI.StatusBar.ShowProgressMeter(System.Int32,System.Int32,System.String,System.Boolean,System.Boolean)",
+    "M:Rhino.UI.StatusBar.ShowProgressMeter(System.UInt32,System.Int32,System.Int32,System.String,System.Boolean,System.Boolean)"
+   ]
+  },
+  {
+   "group": "執行緒",
+   "api": "E:Rhino.RhinoApp.EscapeKeyPressed",
+   "purpose": "Esc 取消長時間運算",
+   "found": true,
+   "count": 1,
+   "examples": [
+    "E:Rhino.RhinoApp.EscapeKeyPressed"
+   ]
+  }
+ ]
+}
